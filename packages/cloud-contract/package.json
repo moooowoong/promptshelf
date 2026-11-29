@@ -1,0 +1,19 @@
+{
+  "name": "@promptshelf/cloud-contract",
+  "version": "0.1.0",
+  "description": "Wire contracts between open-source PromptShelf tools and separately hosted PromptShelf Cloud services.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@promptshelf/core": "workspace:*"
+  }
+}

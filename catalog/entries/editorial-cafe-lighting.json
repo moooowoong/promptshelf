@@ -1,0 +1,36 @@
+{
+  "kind": "portrait-retouch",
+  "slug": "editorial-cafe-lighting",
+  "title": "인물 고정 감성 카페 배경·조명 전환",
+  "summary": "원본 인물의 얼굴과 의상은 그대로 고정한 채 배경과 주변 조명만 감성적인 공간으로 전환하는 프롬프트",
+  "targetModels": ["gpt-image-2", "gemini-3-pro-image"],
+  "template": "업로드한 사진의 인물 얼굴, 표정, 체형, 의상 디테일을 원본과 동일하게 유지한 상태에서 배경만 {{backdrop}} 공간으로 자연스럽게 교체하세요. 인물에 닿는 빛의 방향을 배경 조명과 일치시키고 {{lens}} 화각 특유의 자연스러운 배경 흐림을 더해 주세요.",
+  "preservationLocks": [
+    "인물의 얼굴 윤곽, 피부 톤, 표정, 착용 의상을 재창조하거나 바꾸지 않을 것",
+    "배경 합성 경계면의 머리카락과 어깨 윤곽을 인위적으로 잘라내지 않을 것"
+  ],
+  "variables": [
+    {
+      "key": "backdrop",
+      "label": "배경 공간",
+      "defaultValue": "따뜻한 우드 톤과 자연광이 비치는 조용한 로스터리 카페",
+      "allowedValues": [
+        "따뜻한 우드 톤과 자연광이 비치는 조용한 로스터리 카페",
+        "차분한 회백색 미니멀 포토 스튜디오"
+      ]
+    },
+    {
+      "key": "lens",
+      "label": "렌즈 심도",
+      "defaultValue": "85mm f/1.8 인물 렌즈",
+      "allowedValues": ["50mm f/1.8 표준 렌즈", "85mm f/1.8 인물 렌즈"]
+    }
+  ],
+  "tags": ["portrait", "background-swap", "instagram-feed", "lighting"],
+  "attribution": {
+    "authorHandle": "@promptshelf",
+    "sourcePlatform": "community",
+    "spdxLicense": "MIT",
+    "licenseNote": "MIT seed recipe authored for PromptShelf"
+  }
+}

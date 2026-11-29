@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a parsing, rendering, SKILL.md compilation, or contract validation defect.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Observed Failure
+      description: What happened vs. what the contract specifies?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction Input
+      description: Paste the minimal JSON entry, template, or contract payload that triggers the defect.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Node v24.x, Linux/macOS/Windows, commit SHA"
+    validations:
+      required: true

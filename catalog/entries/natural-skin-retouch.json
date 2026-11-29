@@ -1,0 +1,37 @@
+{
+  "kind": "portrait-retouch",
+  "slug": "natural-skin-retouch",
+  "title": "자연스러운 피부 결과 이목구비 유지 셀카 보정",
+  "summary": "과도한 블러 없이 일시적인 피부 트러블과 붉은기만 정돈하고 실제 피부 결과 얼굴형을 그대로 유지하는 인물보정 프롬프트",
+  "targetModels": ["gpt-image-2", "gemini-3-pro-image"],
+  "template": "업로드한 인물 사진을 편집하세요. 인물의 얼굴 골격, 이목구비 비율, 시선, 표정, 헤어스타일은 원본 그대로 유지합니다. 일시적인 트러블과 국소 붉은기만 자연스럽게 정돈하고 실제 모공과 피부 결은 살려 주세요. 조명은 {{lighting}} 느낌으로 맞추고, 색감은 {{tone}} 분위기로 마감해 주세요.",
+  "preservationLocks": [
+    "원본 인물의 정체성, 눈매, 코, 입술, 턱선 비율을 변형하지 않을 것",
+    "플라스틱처럼 매끈한 과보정을 피하고 실제 피부 결과 잔머리를 유지할 것"
+  ],
+  "variables": [
+    {
+      "key": "lighting",
+      "label": "조명 분위기",
+      "defaultValue": "창가에서 들어오는 부드러운 자연광",
+      "allowedValues": [
+        "창가에서 들어오는 부드러운 자연광",
+        "은은한 골든아워 역광",
+        "균일한 스튜디오 소프트박스 조명"
+      ]
+    },
+    {
+      "key": "tone",
+      "label": "마감 색감",
+      "defaultValue": "깨끗하고 투명한 데일리 피드 톤",
+      "allowedValues": ["깨끗하고 투명한 데일리 피드 톤", "차분한 필름 매거진 톤"]
+    }
+  ],
+  "tags": ["portrait", "skin-retouch", "threads-trend", "identity-lock"],
+  "attribution": {
+    "authorHandle": "@promptshelf",
+    "sourcePlatform": "community",
+    "spdxLicense": "MIT",
+    "licenseNote": "MIT seed recipe authored for PromptShelf"
+  }
+}

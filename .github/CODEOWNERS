@@ -1,0 +1,5 @@
+# Repository maintainers and mandatory review boundaries
+* @moooowoong
+/.github/ @moooowoong
+/packages/cloud-contract/ @moooowoong
+/catalog/ @moooowoong

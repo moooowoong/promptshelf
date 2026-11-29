@@ -1,0 +1,28 @@
+{
+  "name": "promptshelf",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.0.4",
+  "description": "Open-source schema, prompt renderer, SKILL.md compiler, and cloud wire contracts for portrait-retouch prompts and reusable agent skills.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -b packages/core packages/cloud-contract",
+    "typecheck": "tsc -b packages/core packages/cloud-contract tsconfig.check.json",
+    "lint": "oxlint --deny-warnings packages scripts tests",
+    "format": "oxfmt packages scripts tests catalog",
+    "format:check": "oxfmt --check packages scripts tests catalog",
+    "test": "vitest run",
+    "validate:catalog": "node scripts/validate-catalog.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "oxfmt": "^0.79.0",
+    "oxlint": "^1.94.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

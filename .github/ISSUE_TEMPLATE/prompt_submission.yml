@@ -1,0 +1,35 @@
+name: Prompt or Agent Skill Submission
+description: Propose a verified portrait-retouch prompt, general prompt, or reusable SKILL.md entry.
+labels: ["catalog"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Entry Kind
+      options:
+        - portrait-retouch
+        - general-prompt
+        - agent-skill
+    validations:
+      required: true
+  - type: input
+    id: attribution
+    attributes:
+      label: Original Creator & Source Link
+      description: Credit the Threads/Instagram/GitHub author handle and public post URL (or write "Original work by me").
+    validations:
+      required: true
+  - type: textarea
+    id: template
+    attributes:
+      label: Prompt Template or Skill Instructions
+      description: Include preservation locks if submitting a portrait-retouch prompt.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Rights & Safety Confirmation
+      options:
+        - label: I confirm this submission contains no non-consensual personal photos and is cleared for MIT distribution.
+          required: true

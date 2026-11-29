@@ -1,0 +1,12 @@
+title = "PromptShelf Secret Scanning Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore build outputs and lockfiles"
+paths = [
+  '''pnpm-lock\.yaml$''',
+  '''^dist/''',
+  '''^node_modules/''',
+]
