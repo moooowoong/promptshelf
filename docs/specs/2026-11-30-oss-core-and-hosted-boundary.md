@@ -48,7 +48,7 @@ ready_for_build_cycle: true
 - 공급망 보호와 시크릿 탐지를 위해 루트 `package.json`의 `packageManager`로 `pnpm` 버전을 고정하고, `pnpm-workspace.yaml`에 `minimumReleaseAge: 4320`(게시 후 72시간 미경과 패키지 차단 — 알려진 게시 직후 침해 완화용 지연이며 악성 여부를 직접 판별하지는 않음)과 `allowBuilds` 명시 제한을 두며, `.gitleaks.toml` 설정과 `workflows/ci.yml` 내 시크릿 스캔 단계 및 `catalog/` 내 이미지 바이너리 반입 차단 검사를 함께 구성한다.
 
 ### R4. 공개 시드 카탈로그와 발견 기반 전수 검사 스크립트
-- `catalog/entries/` 아래에 자체 작성(`spdxLicense: "MIT"`) 시드 JSON 항목 3건(`natural-skin-retouch.json`, `editorial-cafe-lighting.json`, `portrait-retouch-skill.json`)을 수록한다.
+- `catalog/entries/` 아래에 자체 작성(`spdxLicense: "MIT"`) 시드 JSON 항목 6건(`natural-skin-retouch.json`, `editorial-cafe-lighting.json`, `studio-profile-headshot.json`, `night-grain-color-fix.json`, `minimal-object-studio.json`, `portrait-retouch-skill.json`)을 수록한다.
 - `scripts/validate-catalog.ts`는 대상 디렉터리 경로를 인자로 받는 `validateCatalogDirectory` 함수를 제공해 테스트 격리를 보장하며, 파일 이름 목록을 하드코딩하지 않고 디렉터리 내 `.json` 파일을 실행 시점에 전수 탐색(심볼릭 링크 및 이미지 파일 거부)해 `parseCatalogEntry` 통과 여부, 파일명과 `slug` 일치 여부, 슬러그 중복 여부를 검사한다.
 
 ## 안 하는 일 (Non-Goals)
@@ -61,7 +61,7 @@ ready_for_build_cycle: true
 
 - **V1.** `@promptshelf/core` 단위 테스트가 구별 공용체 파싱, 슬러그·출처 URL·재배포 라이선스 검증, 인물보정 보존 잠금 강제 및 `renderPrompt` 출력 포함 여부, 템플릿 변수 양방향 일치·단일 패스 치환·비허용 값 거부, `toSkillMarkdown`의 YAML frontmatter 특수문자 이스케이프와 출처·보존 조건 출력을 검증해 모두 통과한다.
 - **V2.** `@promptshelf/cloud-contract` 단위 테스트가 스레드·인스타그램 플랫폼별 정확 일치 호스트 허용, 사용자정보·비표준 포트·교차 도메인·프로토콜 위반 차단, 미리보기 작업 상태별 `contractVersion`·UTC 타임스탬프·상호배타 필드 검증, 동기화 배치의 커밋 SHA·`upserts`/`removedSlugs` 중복 차단을 검증해 모두 통과한다.
-- **V3.** 발견 기반 카탈로그 검사(`pnpm validate:catalog`)가 시드 항목 3건을 통과시키고, 격리된 임시 디렉터리를 사용하는 자동화 테스트가 손상된 항목·파일명 불일치·중복 슬러그·비허용 이미지 파일 반입을 모두 실패로 잡아낸다.
+- **V3.** 발견 기반 카탈로그 검사(`pnpm validate:catalog`)가 시드 항목 6건을 통과시키고, 격리된 임시 디렉터리를 사용하는 자동화 테스트가 손상된 항목·파일명 불일치·중복 슬러그·비허용 이미지 파일 반입을 모두 실패로 잡아낸다.
 - **V4.** 루트 전체 검사 4종(`pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`)이 오류 0건으로 통과하고, R3에 명시된 모든 거버넌스·보안 파일(`LICENSE`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `README.md`, `docs/oss-and-cloud-boundary.md`, `pnpm-workspace.yaml`, `.gitleaks.toml`, `.github/SECURITY.md`, `.github/CONTRIBUTING.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/prompt_submission.yml`, `.github/workflows/ci.yml`)과 워크플로우 최소 권한·시크릿 스캔 설정이 테스트로 확인된다.
 
 ## 영향 범위 스캔

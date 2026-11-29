@@ -1,0 +1,39 @@
+{
+  "kind": "portrait-retouch",
+  "slug": "night-grain-color-fix",
+  "title": "야간 스냅 네온 붉은기 억제 및 필름 색감 보정",
+  "summary": "어두운 실내나 밤거리 사진의 과포화 붉은기와 디지털 컬러 노이즈를 잡고 시네마틱 필름 톤으로 정돈하는 인물보정 프롬프트",
+  "targetModels": ["gpt-image-2", "gemini-3-pro-image"],
+  "template": "업로드한 야간 인물 사진에서 인물의 이목구비, 표정, 시선, 주변 밤거리 구도를 그대로 유지하세요. 얼굴에 번진 네온 붉은기와 거친 디지털 노이즈만 걷어내고, 피부 톤을 자연스럽게 복원한 뒤 {{film_stock}} 색감과 {{grain}} 입자감으로 정돈해 주세요.",
+  "preservationLocks": [
+    "인물의 얼굴 생김새, 눈동자 방향, 머리카락 윤곽, 입은 옷의 주름을 바꾸지 않을 것",
+    "야간 촬영 특유의 어두운 현장감을 대낮처럼 인위적으로 밝히지 않을 것"
+  ],
+  "variables": [
+    {
+      "key": "film_stock",
+      "label": "필름 색감",
+      "defaultValue": "따뜻한 할레이션이 감도는 코닥 포트라 800 야간 톤",
+      "allowedValues": [
+        "따뜻한 할레이션이 감도는 코닥 포트라 800 야간 톤",
+        "차가운 그림자와 따뜻한 하이라이트가 대비되는 앰버-틸 시네마 톤"
+      ]
+    },
+    {
+      "key": "grain",
+      "label": "입자 질감",
+      "defaultValue": "미세하고 고른 35mm 아날로그 필름 그레인",
+      "allowedValues": [
+        "미세하고 고른 35mm 아날로그 필름 그레인",
+        "입자감 없이 매끄럽고 선명한 로우라이트 마감"
+      ]
+    }
+  ],
+  "tags": ["portrait", "night-snap", "color-grading", "film-look"],
+  "attribution": {
+    "authorHandle": "@promptshelf",
+    "sourcePlatform": "community",
+    "spdxLicense": "MIT",
+    "licenseNote": "MIT seed recipe authored for PromptShelf"
+  }
+}

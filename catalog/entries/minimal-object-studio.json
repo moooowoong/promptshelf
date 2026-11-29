@@ -1,0 +1,35 @@
+{
+  "kind": "general-prompt",
+  "slug": "minimal-object-studio",
+  "title": "책상 위 사물 스냅의 에디토리얼 제품 화보 전환",
+  "summary": "평범한 실내에서 찍은 향수병·오브제 사진의 형태와 라벨 비율은 유지하고 배경과 채광만 브랜드 룩북 화보로 바꾸는 프롬프트",
+  "targetModels": ["gpt-image-2", "gemini-3-pro-image"],
+  "template": "업로드한 사진 속 제품의 유리 용기 형태, 캡 재질, 액체 색상, 비율을 원본 그대로 유지한 채 주변 책상 배경만 {{surface}} 세트로 교체하세요. {{sunlight}} 채광이 유리병을 투과하며 드리우는 투명한 굴절광과 긴 그림자를 사실적으로 표현해 주세요.",
+  "variables": [
+    {
+      "key": "surface",
+      "label": "연출 표면",
+      "defaultValue": "결이 살아 있는 미색 트래버틴 자연석 단상과 리넨 배경",
+      "allowedValues": [
+        "결이 살아 있는 미색 트래버틴 자연석 단상과 리넨 배경",
+        "무광 브러시드 알루미늄 선반과 석고 벽면"
+      ]
+    },
+    {
+      "key": "sunlight",
+      "label": "투과 채광",
+      "defaultValue": "오전 9시 측후면에서 비스듬히 들어오는 직사 자연광",
+      "allowedValues": [
+        "오전 9시 측후면에서 비스듬히 들어오는 직사 자연광",
+        "창살 그림자가 은은하게 지는 늦오후 골든아워 채광"
+      ]
+    }
+  ],
+  "tags": ["product-shot", "editorial", "lighting", "lookbook"],
+  "attribution": {
+    "authorHandle": "@promptshelf",
+    "sourcePlatform": "community",
+    "spdxLicense": "MIT",
+    "licenseNote": "MIT seed recipe authored for PromptShelf"
+  }
+}

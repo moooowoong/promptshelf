@@ -11,7 +11,7 @@ describe("seed catalog discovery and governance policies", () => {
     const result = validateCatalogDirectory(join(REPO_ROOT, "catalog", "entries"));
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.checkedCount).toBe(3);
+      expect(result.checkedCount).toBe(6);
     }
   });
 

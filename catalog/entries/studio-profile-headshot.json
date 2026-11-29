@@ -1,0 +1,40 @@
+{
+  "kind": "portrait-retouch",
+  "slug": "studio-profile-headshot",
+  "title": "일상 셀카 기반 매거진 스튜디오 프로필 전환",
+  "summary": "집이나 사무실에서 찍은 정면 셀카의 이목구비는 고정하고 배경과 조명만 차분한 스튜디오 프로필 사진으로 정돈하는 프롬프트",
+  "targetModels": ["gpt-image-2", "gemini-3-pro-image"],
+  "template": "업로드한 정면 사진을 기준으로 인물의 얼굴 골격, 눈매, 코, 입매, 피부 결, 헤어라인을 그대로 유지하세요. 어수선한 실내 배경만 {{backdrop}} 배경으로 교체하고, 조명을 {{lighting}} 세팅으로 정돈해 선명한 아이 캐치라이트와 차분한 매거진 프로필 인상을 완성해 주세요.",
+  "preservationLocks": [
+    "원본 인물의 실제 인상, 얼굴 비대칭 디테일, 점과 자연스러운 피부 결을 지우지 않을 것",
+    "과장된 성형 보정이나 정장 강제 합성 없이 목선과 어깨 연결을 자연스럽게 유지할 것"
+  ],
+  "variables": [
+    {
+      "key": "backdrop",
+      "label": "스튜디오 배경",
+      "defaultValue": "은은한 그라데이션의 웜그레이 무지 스튜디오",
+      "allowedValues": [
+        "은은한 그라데이션의 웜그레이 무지 스튜디오",
+        "깊이감 있는 차콜 매트 스튜디오",
+        "부드러운 오프화이트 에디토리얼 호리존"
+      ]
+    },
+    {
+      "key": "lighting",
+      "label": "조명 세팅",
+      "defaultValue": "단일 렘브란트 소프트 키라이트와 은은한 반사판 필라이트",
+      "allowedValues": [
+        "단일 렘브란트 소프트 키라이트와 은은한 반사판 필라이트",
+        "정면 버터플라이 뷰티 디쉬와 자연스러운 그림자 롤오프"
+      ]
+    }
+  ],
+  "tags": ["portrait", "headshot", "studio-lighting", "profile"],
+  "attribution": {
+    "authorHandle": "@promptshelf",
+    "sourcePlatform": "community",
+    "spdxLicense": "MIT",
+    "licenseNote": "MIT seed recipe authored for PromptShelf"
+  }
+}
