@@ -6,7 +6,7 @@ source_of_truth: "docs/specs/2026-11-30-oss-core-and-hosted-boundary.md"
 related_specs:
   - "docs/specs/2026-11-30-oss-core-and-hosted-boundary.easy.md"
 related_plans: []
-last_verified: 2026-11-30
+last_verified: 2026-12-07
 ready_for_build_cycle: true
 ---
 
@@ -51,11 +51,27 @@ ready_for_build_cycle: true
 - `catalog/entries/` 아래에 자체 작성(`spdxLicense: "MIT"`) 시드 JSON 항목 6건(`natural-skin-retouch.json`, `editorial-cafe-lighting.json`, `studio-profile-headshot.json`, `night-grain-color-fix.json`, `minimal-object-studio.json`, `portrait-retouch-skill.json`)을 수록한다.
 - `scripts/validate-catalog.ts`는 대상 디렉터리 경로를 인자로 받는 `validateCatalogDirectory` 함수를 제공해 테스트 격리를 보장하며, 파일 이름 목록을 하드코딩하지 않고 디렉터리 내 `.json` 파일을 실행 시점에 전수 탐색(심볼릭 링크 및 이미지 파일 거부)해 `parseCatalogEntry` 통과 여부, 파일명과 `slug` 일치 여부, 슬러그 중복 여부를 검사한다.
 
+### R5. 외부 HTTPS 이미지 참조 및 4대 모델 공정 비교 메타데이터 계약 (`@promptshelf/core` · `@promptshelf/cloud-contract`)
+- 공개 저장소는 이미지 바이너리 반입 차단 원칙(무사진 Git)을 그대로 유지하면서, 프롬프트 항목(`kind: "portrait-retouch" | "general-prompt"`)에 선택 필드 `referenceMedia`(`ExternalReferenceMedia`: `baseSampleId: EntrySlug`, 선택 `beforeAssetUrl?: string`)와 `modelRuns`(비어 있지 않은 튜플, 1~4건)를 허용한다. `"agent-skill"` 항목에는 두 필드를 모두 허용하지 않으며, 프롬프트 항목에서도 빈 배열 `modelRuns: []`은 거부한다.
+- 모든 외부 이미지 참조 주소(`referenceMedia.beforeAssetUrl`, 시각 트랙의 `outputAssetUrl`)는 `validateSafeHttpsUrl({ requirePath: true })`를 통과한 정규화 `https://` 주소(사용자정보·비표준 포트 금지, `localhost`·`localhost.`·`.localhost`·`0.0.0.0`·루프백 IP 리터럴 `127.x.x.x`·`[::1]`·`[::]`·`[::ffff:7f...]` 대표 로컬 표기 거부, 비루트 경로 필수, 512자 이하)여야 한다. 공개 파서는 정적 URL 형식만 검증하며, 호스팅 환경에서 외부 자산을 가져올 때의 DNS 리바인딩·리다이렉트·내부망 접근 차단(SSRF 방어)은 R2와 동일하게 비공개 서버가 맡는다.
+- 비교 대상 모델 계열은 `BenchmarkModelFamily = "chatgpt" | "gemini" | "grok" | "kimi"`, 비교 트랙은 `BenchmarkTrack = "image-edit" | "image-generation" | "prompt-architect"`, 실행 경로는 `BenchmarkSurface = "web-session" | "app-session"`으로 구분하며 모든 실행본의 `modelLabel`은 제어문자·개행이 없는 1~120자 비공백 문자열이어야 한다:
+  - `"image-edit"`·`"image-generation"` 변형은 `outputAssetUrl`을 필수로 두고 `structuredNotes`를 허용하지 않는다.
+  - `"prompt-architect"` 변형(텍스트·프롬프트 설계 추론 트랙; 픽셀 생성 트랙과 직접 우열을 가리지 않고 별도 트랙으로 표시)은 비어 있지 않은 단문 목록 `structuredNotes: readonly [string, ...string[]]`(1~12건, 각 UTF-16 코드 단위 기준 1~500자)를 필수로 두고 `outputAssetUrl`을 허용하지 않는다.
+  - `"portrait-retouch"` 항목의 `modelRuns`는 타입(`PortraitModelBenchmarkRun = Exclude<ModelBenchmarkRun, { readonly track: "image-generation" }>`)과 런타임 파서 양쪽에서 원본 참조 없는 `"image-generation"` 트랙을 허용하지 않으며 `"image-edit"` 또는 `"prompt-architect"`만 허용한다(`"general-prompt"` 항목은 세 트랙 모두 허용). `renderPrompt`와 `toSkillMarkdown`의 기존 출력 포맷은 변경하지 않는다.
+- 공정 비교 잠금(`BenchmarkFairnessLock`) 불변조건:
+  - 모든 `ModelBenchmarkRun`은 `fairness: { baseSampleId: EntrySlug, firstPassConfirmed: true, noPostEditConfirmed: true, executionSurface: BenchmarkSurface, testedYearMonth: YearMonthStamp }`를 필수로 가진다. `firstPassConfirmed`와 `noPostEditConfirmed`는 R2의 `rightsConfirmed`와 마찬가지로 기여자의 자기 신고 확인값(선언 누락을 파서 경계에서 차단하며 서버 측 감사·검수를 대체하지 않음)이다.
+  - `testedYearMonth`(`YearMonthStamp`)는 `/^(20[2-9][0-9])-(0[1-9]|1[0-2])$/` 형식(`2020-01` ~ `2099-12`)을 검증하고 `parseYearMonthStamp`로 노출한다.
+  - 동일 항목의 `modelRuns` 안에서 같은 `modelFamily` 중복 등록을 거부해 최대 4건(`chatgpt`·`gemini`·`grok`·`kimi` 각 최대 1건)으로 제한하며, 모든 `modelRuns` 항목의 `fairness.baseSampleId`는 서로 같아야 하고 `referenceMedia`가 함께 선언된 경우 `referenceMedia.baseSampleId`와도 일치해야 한다(단건 기여 요청을 항목과 대조할 수 있도록 각 실행본이 `baseSampleId`를 함께 보유).
+- 단건 기여 병합 검증 및 와이어 계약:
+  - `@promptshelf/core`에 `applyModelRunToEntry(options: { readonly entry: CatalogEntry; readonly run: ModelBenchmarkRun; readonly onExistingModel?: "replace" | "reject" }): ParseResult<CatalogEntry>`를 추가해 신뢰 가능한 현재 항목에 새 실행본을 반영(기본 `"replace"`, 중복 거절 원할 시 `"reject"`, `referenceMedia` 미선언 시 `baseSampleId` 자동 보강)한 뒤 `parseCatalogEntry` 전체 불변조건(인물보정 `"image-generation"` 금지, `"agent-skill"` 거부, `baseSampleId` 일치, 모델 중복 방지)을 한 번에 검증한다.
+  - `@promptshelf/cloud-contract`에 무상태 와이어 요청 계약 `ModelRunSubmissionRequest`(`contractVersion`, `entrySlug: EntrySlug`, `run: ModelBenchmarkRun`, 자기 신고 `rightsConfirmed: true`)와 `parseModelRunSubmissionRequest`를 추가하며, 호스팅 서버와 로컬 수집기는 수신 후 반드시 저장소의 현재 항목을 기준으로 `applyModelRunToEntry`를 거쳐 원자적으로 반영한다.
+- `catalog/entries/`의 프롬프트 시드 5건(`natural-skin-retouch`, `editorial-cafe-lighting`, `studio-profile-headshot`, `night-grain-color-fix`, `minimal-object-studio`)에 표준 기준 샘플 식별자(`referenceMedia.baseSampleId`)와 `kimi` `"prompt-architect"` 검증 기록을 수록한다.
+
 ## 안 하는 일 (Non-Goals)
 
 - **U1.** 상용 호스팅 웹서비스 프론트엔드, 사용자 계정·인증, 결제·구독 과금, 운영 데이터베이스, 배포용 Terraform 코드는 이 공개 저장소에 구현하지 않는다.
 - **U2.** 스레드·인스타그램 웹페이지를 직접 긁어 오는 수집기(크롤러)나 외부 모델 프로바이더 API 토큰을 사용해 실제 이미지를 생성·편집하는 네트워크 호출 코드는 넣지 않는다.
-- **U3.** 초상권 동의가 확인되지 않은 실제 인물의 원본·보정 사진 파일은 저장소에 커밋하거나 PR 첨부로 올리지 않는다.
+- **U3.** 초상권 동의가 확인되지 않은 실제 인물의 원본·보정 사진은 파일로 저장소에 커밋하거나 PR 첨부·외부 `https://` 참조 URL(`beforeAssetUrl`·`outputAssetUrl`)로 연결하지 않는다.
 
 ## 완료 조건 (Acceptance Criteria)
 
@@ -63,6 +79,7 @@ ready_for_build_cycle: true
 - **V2.** `@promptshelf/cloud-contract` 단위 테스트가 스레드·인스타그램 플랫폼별 정확 일치 호스트 허용, 사용자정보·비표준 포트·교차 도메인·프로토콜 위반 차단, 미리보기 작업 상태별 `contractVersion`·UTC 타임스탬프·상호배타 필드 검증, 동기화 배치의 커밋 SHA·`upserts`/`removedSlugs` 중복 차단을 검증해 모두 통과한다.
 - **V3.** 발견 기반 카탈로그 검사(`pnpm validate:catalog`)가 시드 항목 6건을 통과시키고, 격리된 임시 디렉터리를 사용하는 자동화 테스트가 손상된 항목·파일명 불일치·중복 슬러그·비허용 이미지 파일 반입을 모두 실패로 잡아낸다.
 - **V4.** 루트 전체 검사 4종(`pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`)이 오류 0건으로 통과하고, R3에 명시된 모든 거버넌스·보안 파일(`LICENSE`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `README.md`, `docs/oss-and-cloud-boundary.md`, `pnpm-workspace.yaml`, `.gitleaks.toml`, `.github/SECURITY.md`, `.github/CONTRIBUTING.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/prompt_submission.yml`, `.github/workflows/ci.yml`)과 워크플로우 최소 권한·시크릿 스캔 설정이 테스트로 확인된다.
+- **V5.** `@promptshelf/core` 및 `@promptshelf/cloud-contract` 단위 테스트가 `referenceMedia`·`modelRuns`(1~4건)의 외부 `https://` 자산 URL 정규화 및 `localhost`/루프백 차단, `modelLabel` 비공백 길이 제한, 4대 모델 계열(`chatgpt`·`gemini`·`grok`·`kimi`), 시각 트랙 대 `"prompt-architect"` 구별 공용체 상호배타 필드, 인물보정 `"image-generation"` 차단, 공정성 잠금(`firstPassConfirmed: true`, `noPostEditConfirmed: true`, `testedYearMonth` 형식, 동일 `modelFamily` 중복 차단, `baseSampleId` 교차 일치), `"agent-skill"` 비허용 키 차단, `applyModelRunToEntry` 병합 불변조건 검증, `parseModelRunSubmissionRequest` 검증, 시드 카탈로그 6건 전수 파싱 통과 및 프롬프트 시드 5건의 `referenceMedia.baseSampleId`·`kimi` `"prompt-architect"` 기록 존재를 확인한다.
 
 ## 영향 범위 스캔
 
@@ -78,17 +95,18 @@ ready_for_build_cycle: true
 | 공개·비공개 경계 | `packages/cloud-contract`, `docs/oss-and-cloud-boundary.md` | 클라이언트 계정 ID 미수신, 플랫폼별 정확 일치 호스트 검사, 삭제 포함 동기화 배치, 서버 측 인증·SSRF 책임 분리 | `packages/cloud-contract/tests/cloud-contract.test.ts` |
 | 공급망·거버넌스 | `pnpm-workspace.yaml`, `.gitleaks.toml`, `.github/**` | `packageManager` 고정, `minimumReleaseAge: 4320`, `allowBuilds` 명시, CI 최소 권한 및 시크릿 스캔, `/catalog/` 소유자 리뷰 | `tests/governance-and-catalog.test.ts`, `pnpm install` |
 | 카탈로그 발견성 | `catalog/entries/*.json`, `scripts/validate-catalog.ts` | 하드코딩 없이 디렉터리 스캔으로 양식·파일명 일치·중복 슬러그·비허용 파일 즉시 탐지 | `tests/governance-and-catalog.test.ts`, `pnpm validate:catalog` |
+| 외부 참조 & 공정 비교 | `packages/core`, `packages/cloud-contract`, `catalog/entries/*.json` | 무사진 Git 유지 속 외부 `https://` 참조 허용, 4대 모델 중복 금지, `baseSampleId` 교차 일치 및 1차 무보정 플래그 강제 | `packages/core/tests/core.test.ts`, `packages/cloud-contract/tests/cloud-contract.test.ts` |
 
 ## 파일 실존 확인
 
-이 명세 쌍과 ADR을 제외한 아래 구현·정책·테스트 파일은 초기 빈 저장소 기준 **신규** 생성 대상이다.
+아래 대상 경로의 실존을 확인했다.
 
-- 루트 설정 및 정책 (신규): `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `tsconfig.check.json`, `vitest.config.ts`, `.oxlintrc.json`, `.oxfmtrc.json`, `.gitleaks.toml`, `.gitignore`, `.gitattributes`, `LICENSE`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `README.md`
-- GitHub 오픈소스 거버넌스 (신규): `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/prompt_submission.yml`, `.github/workflows/ci.yml`
-- 코어 패키지 (신규): `packages/core/package.json`, `packages/core/tsconfig.json`, `packages/core/src/index.ts`, `packages/core/tests/core.test.ts`
-- 클라우드 계약 패키지 (신규): `packages/cloud-contract/package.json`, `packages/cloud-contract/tsconfig.json`, `packages/cloud-contract/src/index.ts`, `packages/cloud-contract/tests/cloud-contract.test.ts`
-- 시드 카탈로그 및 검사 (신규): `catalog/entries/natural-skin-retouch.json`, `catalog/entries/editorial-cafe-lighting.json`, `catalog/entries/portrait-retouch-skill.json`, `scripts/validate-catalog.ts`, `tests/governance-and-catalog.test.ts`
-- 문서 (기준 명세·ADR 작성 완료, 나머지 신규): `docs/README.md`, `docs/oss-and-cloud-boundary.md`, `docs/backlog/README.md`, `docs/adr/0001-open-core-and-hosted-boundary.md`, `docs/specs/2026-11-30-oss-core-and-hosted-boundary.md`, `docs/specs/2026-11-30-oss-core-and-hosted-boundary.easy.md`
+- 루트 설정 및 정책 (실존 확인): `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `tsconfig.check.json`, `vitest.config.ts`, `.oxlintrc.json`, `.oxfmtrc.json`, `.gitleaks.toml`, `.gitignore`, `.gitattributes`, `LICENSE`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `README.md`
+- GitHub 오픈소스 거버넌스 (실존 확인): `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/prompt_submission.yml`, `.github/workflows/ci.yml`
+- 코어 패키지 (실존 확인, R5 확장 대상): `packages/core/package.json`, `packages/core/tsconfig.json`, `packages/core/src/index.ts`, `packages/core/tests/core.test.ts`
+- 클라우드 계약 패키지 (실존 확인, R5 확장 대상): `packages/cloud-contract/package.json`, `packages/cloud-contract/tsconfig.json`, `packages/cloud-contract/src/index.ts`, `packages/cloud-contract/tests/cloud-contract.test.ts`
+- 시드 카탈로그 및 검사 (실존 확인, R5 갱신 대상): `catalog/entries/natural-skin-retouch.json`, `catalog/entries/editorial-cafe-lighting.json`, `catalog/entries/studio-profile-headshot.json`, `catalog/entries/night-grain-color-fix.json`, `catalog/entries/minimal-object-studio.json`, `catalog/entries/portrait-retouch-skill.json`, `scripts/validate-catalog.ts`, `tests/governance-and-catalog.test.ts`
+- 문서 (실존 확인, R5 동기화 대상): `docs/README.md`, `docs/oss-and-cloud-boundary.md`, `docs/backlog/README.md`, `docs/adr/0001-open-core-and-hosted-boundary.md`, `docs/specs/2026-11-30-oss-core-and-hosted-boundary.md`, `docs/specs/2026-11-30-oss-core-and-hosted-boundary.easy.md`
 
 ## 인터페이스 계약 diff
 
@@ -97,7 +115,52 @@ ready_for_build_cycle: true
 ```ts
 // packages/core/src/index.ts (+)
 export type EntrySlug = string & { readonly __brand: "EntrySlug" };
+export type YearMonthStamp = string & { readonly __brand: "YearMonthStamp" };
 export type SocialPlatform = "threads" | "instagram";
+export type BenchmarkModelFamily = "chatgpt" | "gemini" | "grok" | "kimi";
+export type BenchmarkTrack = "image-edit" | "image-generation" | "prompt-architect";
+export type BenchmarkSurface = "web-session" | "app-session";
+
+export interface BenchmarkFairnessLock {
+  readonly baseSampleId: EntrySlug;
+  readonly firstPassConfirmed: true;
+  readonly noPostEditConfirmed: true;
+  readonly executionSurface: BenchmarkSurface;
+  readonly testedYearMonth: YearMonthStamp;
+}
+
+export type ModelBenchmarkRun =
+  | {
+      readonly track: "image-edit";
+      readonly modelFamily: BenchmarkModelFamily;
+      readonly modelLabel: string;
+      readonly outputAssetUrl: string;
+      readonly fairness: BenchmarkFairnessLock;
+    }
+  | {
+      readonly track: "image-generation";
+      readonly modelFamily: BenchmarkModelFamily;
+      readonly modelLabel: string;
+      readonly outputAssetUrl: string;
+      readonly fairness: BenchmarkFairnessLock;
+    }
+  | {
+      readonly track: "prompt-architect";
+      readonly modelFamily: BenchmarkModelFamily;
+      readonly modelLabel: string;
+      readonly structuredNotes: readonly [string, ...string[]];
+      readonly fairness: BenchmarkFairnessLock;
+    };
+
+export type PortraitModelBenchmarkRun = Exclude<
+  ModelBenchmarkRun,
+  { readonly track: "image-generation" }
+>;
+
+export interface ExternalReferenceMedia {
+  readonly baseSampleId: EntrySlug;
+  readonly beforeAssetUrl?: string;
+}
 
 export type ParseResult<T> =
   | { readonly ok: true; readonly value: T }
@@ -138,6 +201,8 @@ export type CatalogEntry =
       readonly variables: readonly TemplateVariable[];
       readonly tags: readonly string[];
       readonly attribution: SourceAttribution;
+      readonly referenceMedia?: ExternalReferenceMedia;
+      readonly modelRuns?: readonly [PortraitModelBenchmarkRun, ...PortraitModelBenchmarkRun[]];
     }
   | {
       readonly kind: "general-prompt";
@@ -149,6 +214,8 @@ export type CatalogEntry =
       readonly variables: readonly TemplateVariable[];
       readonly tags: readonly string[];
       readonly attribution: SourceAttribution;
+      readonly referenceMedia?: ExternalReferenceMedia;
+      readonly modelRuns?: readonly [ModelBenchmarkRun, ...ModelBenchmarkRun[]];
     }
   | {
       readonly kind: "agent-skill";
@@ -173,7 +240,14 @@ export function validatePlatformPostUrl(options: {
   readonly fieldName: string;
 }): ParseResult<string>;
 export function parseEntrySlug(input: unknown): ParseResult<EntrySlug>;
+export function parseYearMonthStamp(input: unknown): ParseResult<YearMonthStamp>;
+export function parseModelBenchmarkRun(input: unknown): ParseResult<ModelBenchmarkRun>;
 export function parseCatalogEntry(input: unknown): ParseResult<CatalogEntry>;
+export function applyModelRunToEntry(options: {
+  readonly entry: CatalogEntry;
+  readonly run: ModelBenchmarkRun;
+  readonly onExistingModel?: "replace" | "reject";
+}): ParseResult<CatalogEntry>;
 export function renderPrompt(options: {
   readonly entry: Extract<CatalogEntry, { readonly kind: "portrait-retouch" | "general-prompt" }>;
   readonly values?: Readonly<Record<string, string>>;
@@ -181,7 +255,7 @@ export function renderPrompt(options: {
 export function toSkillMarkdown(options: { readonly entry: CatalogEntry }): string;
 
 // packages/cloud-contract/src/index.ts (+)
-import type { CatalogEntry, EntrySlug, ParseResult } from "@promptshelf/core";
+import type { CatalogEntry, EntrySlug, ModelBenchmarkRun, ParseResult } from "@promptshelf/core";
 
 export const CONTRACT_VERSION = "2026-11-30" as const;
 
@@ -189,6 +263,13 @@ export interface SocialIngestRequest {
   readonly contractVersion: typeof CONTRACT_VERSION;
   readonly platform: "threads" | "instagram";
   readonly postUrl: string;
+  readonly rightsConfirmed: true;
+}
+
+export interface ModelRunSubmissionRequest {
+  readonly contractVersion: typeof CONTRACT_VERSION;
+  readonly entrySlug: EntrySlug;
+  readonly run: ModelBenchmarkRun;
   readonly rightsConfirmed: true;
 }
 
@@ -233,6 +314,9 @@ export interface CatalogSyncBatch {
 }
 
 export function parseSocialIngestRequest(input: unknown): ParseResult<SocialIngestRequest>;
+export function parseModelRunSubmissionRequest(
+  input: unknown,
+): ParseResult<ModelRunSubmissionRequest>;
 export function parsePreviewJobState(input: unknown): ParseResult<PreviewJobState>;
 export function parseCatalogSyncBatch(input: unknown): ParseResult<CatalogSyncBatch>;
 ```
@@ -266,3 +350,21 @@ export function parseCatalogSyncBatch(input: unknown): ParseResult<CatalogSyncBa
     5. 테스트 판별력 보강 및 도달 불가 코드 제거 → frontmatter 행 단위 정확 일치 검증, 선언 역순 단일 패스 치환 검증, V1·V2·V3·V4 세부 실패·비주석 정책 구조 단언 추가, `validate-catalog.ts`의 도달 불가 중복 슬러그 분기 제거.
 - **구현 코드 targeted 재리뷰**
   - Claude 필수 결함 0건 통과; Codex가 지적한 퍼센트 인코딩 후 정규화 URL 길이(`<= 512`) 재파싱 멱등성 보장 및 `0000`~`0099`년 `setUTCFullYear` 처리를 반영하고 회귀 테스트 추가 후 재리뷰 필수 결함 0건 통과.
+- **외부 HTTPS 참조 및 4대 모델 공정 비교 확장(R5·V5) 명세 1차 병행 독립 리뷰 (`cross-review --both`: Claude + Codex)**
+  - `겹침: 5/13` (원칙 리뷰어 없음)
+  - 해소한 필수 결함:
+    1. `modelRuns` 상한(8건)과 모델 계열 중복 금지(4종) 간 불일치 → 상한을 1~4건으로 조정하고 `PortraitModelBenchmarkRun` 타입으로 인물보정 `"image-generation"` 제외를 컴파일 타임까지 확대.
+    2. 단건 기여 요청(`ModelRunSubmissionRequest`) 단독으로는 항목 단위 불변조건을 검사할 수 없던 공백 → `@promptshelf/core`에 `applyModelRunToEntry` 병합 검증 함수를 추가하고 비공개 서버·수집기의 원자적 재검증 책임을 명시.
+    3. 기준 명세와 쉬운 명세 간 V5 검증 범위 비대칭 → 기준 V5에 프롬프트 시드 5건의 `baseSampleId`·`kimi` 기록 존재 단언을 추가하고 쉬운 V5에 상호배타 필드·인물보정 `"image-generation"` 차단·`"agent-skill"` 비허용 키 차단·`testedYearMonth` 형식 검증을 복원.
+    4. 외부 URL 초상권 경계(U3)·루프백 호스트 차단·자기 신고 플래그 설명 정밀화 → U3에 외부 `https://` 참조 URL 포함 명시, `validateSafeHttpsUrl`의 `localhost`·루프백 IP 차단 및 서버 측 SSRF 방어 책임 명시, `firstPassConfirmed`·`noPostEditConfirmed`가 자기 신고 확인값임을 R2와 동일한 수준으로 명시.
+- **외부 HTTPS 참조 및 4대 모델 공정 비교 확장(R5·V5) 명세 2차 targeted 재리뷰 (`cross-review --both`)**
+  - `겹침: 1/6` (필수 결함 `1/1` 양쪽 공통 지적: `ModelBenchmarkRun`의 `"image-edit" | "image-generation"` 단일 멤버 구조로 인해 `Exclude`가 분배되지 않던 타입 결함) → `"image-edit"`와 `"image-generation"`을 개별 공용체 멤버로 분리해 `PortraitModelBenchmarkRun` 컴파일 타임 제외가 실제로 동작하도록 수정.
+- **외부 HTTPS 참조 및 4대 모델 공정 비교 확장(R5·V5) 명세 3차 targeted 재리뷰 (`cross-review --both`)**
+  - `겹침: 0/0` — Claude 및 Codex 모두 필수 결함 0건으로 통과 확인.
+- **외부 HTTPS 참조 및 4대 모델 공정 비교 확장(R5·V5) 구현 코드 1차 병행 독립 리뷰 (`cross-review --both`: Claude 필수 0건 통과, Codex 필수 2건 지적)**
+  - `겹침: 2/7` (원칙 리뷰어 없음)
+  - 해소한 필수 결함:
+    1. `isForbiddenLocalOrLoopbackHost`의 `host.startsWith("127.")`·`ipv6.startsWith("::ffff:7f")` 과차단(`127.example.com`, `[::ffff:7f0:1]`) → 정규화된 IPv4 점 4옥텟(`127.x.y.z`) 및 IPv4-mapped IPv6 `127/8`(`::ffff:7fXX:YYYY`)만 차단하도록 정밀화하고 회귀 테스트 추가.
+    2. V5 단위 테스트 단언 보강 → `applyModelRunToEntry` 기본 `"replace"` 제자리 교체·`referenceMedia` 자동 보강·`baseSampleId` 불일치 거부·4건 허용/5건 거부·`structuredNotes` 13건 거부·`agent-skill` `modelRuns` 거부 단언을 명시적으로 추가하고 `docs/oss-and-cloud-boundary.md`의 소셜 정확 일치 호스트 설명을 복원.
+- **외부 HTTPS 참조 및 4대 모델 공정 비교 확장(R5·V5) 구현 코드 2차 targeted 재리뷰 (`cross-review --by codex`)**
+  - 필수 결함 0건, 직접 회귀 0건으로 통과 확인.

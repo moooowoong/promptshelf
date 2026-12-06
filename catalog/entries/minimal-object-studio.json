@@ -31,5 +31,27 @@
     "sourcePlatform": "community",
     "spdxLicense": "MIT",
     "licenseNote": "MIT seed recipe authored for PromptShelf"
-  }
+  },
+  "referenceMedia": {
+    "baseSampleId": "object-desk-bottle"
+  },
+  "modelRuns": [
+    {
+      "track": "prompt-architect",
+      "modelFamily": "kimi",
+      "modelLabel": "Kimi K2.5",
+      "structuredNotes": [
+        "유리 용기 형태·캡 재질·액체 색상·비율 고정 문구가 제품 화보 전환 시 용기 왜곡을 효과적으로 제한함",
+        "연출 표면(surface)과 투과 채광(sunlight) 두 슬롯이 유리 굴절광·그림자 물리 묘사와 일관되게 연결됨",
+        "책상 위 오브제 기준 샘플(object-desk-bottle)을 바탕으로 상업 스튜디오 룩북 변주를 재현하기 쉬움"
+      ],
+      "fairness": {
+        "baseSampleId": "object-desk-bottle",
+        "firstPassConfirmed": true,
+        "noPostEditConfirmed": true,
+        "executionSurface": "web-session",
+        "testedYearMonth": "2026-12"
+      }
+    }
+  ]
 }

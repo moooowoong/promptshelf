@@ -35,5 +35,27 @@
     "sourcePlatform": "community",
     "spdxLicense": "MIT",
     "licenseNote": "MIT seed recipe authored for PromptShelf"
-  }
+  },
+  "referenceMedia": {
+    "baseSampleId": "portrait-night-neon"
+  },
+  "modelRuns": [
+    {
+      "track": "prompt-architect",
+      "modelFamily": "kimi",
+      "modelLabel": "Kimi K2.5",
+      "structuredNotes": [
+        "야간 현장감 유지 잠금이 저조도 사진을 대낮 노출로 과다 복원하는 전형적 편집 오류를 방지함",
+        "네온 붉은기 제거 후 필름 색감(film_stock)과 입자감(grain)을 순서대로 입히는 단계 구조가 선명함",
+        "야간 네온 기준 샘플(portrait-night-neon)에서 피부 톤 복원과 배경 암부 유지의 경계가 명확히 분리됨"
+      ],
+      "fairness": {
+        "baseSampleId": "portrait-night-neon",
+        "firstPassConfirmed": true,
+        "noPostEditConfirmed": true,
+        "executionSurface": "web-session",
+        "testedYearMonth": "2026-12"
+      }
+    }
+  ]
 }

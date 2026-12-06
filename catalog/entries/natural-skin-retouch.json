@@ -33,5 +33,27 @@
     "sourcePlatform": "community",
     "spdxLicense": "MIT",
     "licenseNote": "MIT seed recipe authored for PromptShelf"
-  }
+  },
+  "referenceMedia": {
+    "baseSampleId": "portrait-indoor-fluorescent"
+  },
+  "modelRuns": [
+    {
+      "track": "prompt-architect",
+      "modelFamily": "kimi",
+      "modelLabel": "Kimi K2.5",
+      "structuredNotes": [
+        "얼굴 골격·눈매·턱선 보존 잠금 2건이 편집 명령보다 먼저 고정되어 과도한 성형 보정을 억제함",
+        "조명(lighting)과 마감 색감(tone) 변수가 피부 결 유지 지시와 충돌하지 않도록 2축 슬롯으로 분리됨",
+        "실내 형광등 기준 샘플(portrait-indoor-fluorescent)에서 국소 붉은기 완화 지시가 모공 보존 조건과 양립함"
+      ],
+      "fairness": {
+        "baseSampleId": "portrait-indoor-fluorescent",
+        "firstPassConfirmed": true,
+        "noPostEditConfirmed": true,
+        "executionSurface": "web-session",
+        "testedYearMonth": "2026-12"
+      }
+    }
+  ]
 }

@@ -1,10 +1,12 @@
 import {
   parseCatalogEntry,
   parseEntrySlug,
+  parseModelBenchmarkRun,
   validatePlatformPostUrl,
   validateSafeHttpsUrl,
   type CatalogEntry,
   type EntrySlug,
+  type ModelBenchmarkRun,
   type ParseResult,
   type SocialPlatform,
 } from "@promptshelf/core";
@@ -15,6 +17,13 @@ export interface SocialIngestRequest {
   readonly contractVersion: typeof CONTRACT_VERSION;
   readonly platform: SocialPlatform;
   readonly postUrl: string;
+  readonly rightsConfirmed: true;
+}
+
+export interface ModelRunSubmissionRequest {
+  readonly contractVersion: typeof CONTRACT_VERSION;
+  readonly entrySlug: EntrySlug;
+  readonly run: ModelBenchmarkRun;
   readonly rightsConfirmed: true;
 }
 
@@ -157,6 +166,43 @@ export function parseSocialIngestRequest(input: unknown): ParseResult<SocialInge
       contractVersion: CONTRACT_VERSION,
       platform,
       postUrl: postUrl.value,
+      rightsConfirmed: true,
+    },
+  };
+}
+
+const MODEL_SUBMISSION_KEYS = new Set(["contractVersion", "entrySlug", "run", "rightsConfirmed"]);
+
+export function parseModelRunSubmissionRequest(
+  input: unknown,
+): ParseResult<ModelRunSubmissionRequest> {
+  if (!isPlainRecord(input)) {
+    return { ok: false, error: "model run submission must be an object" };
+  }
+  const allowedCheck = hasOnlyAllowedKeys(input, MODEL_SUBMISSION_KEYS);
+  if (!allowedCheck.ok) {
+    return allowedCheck;
+  }
+  if (getOwn(input, "contractVersion") !== CONTRACT_VERSION) {
+    return { ok: false, error: `contractVersion must be "${CONTRACT_VERSION}"` };
+  }
+  if (getOwn(input, "rightsConfirmed") !== true) {
+    return { ok: false, error: "rightsConfirmed must be true" };
+  }
+  const entrySlug = parseEntrySlug(getOwn(input, "entrySlug"));
+  if (!entrySlug.ok) {
+    return entrySlug;
+  }
+  const run = parseModelBenchmarkRun(getOwn(input, "run"));
+  if (!run.ok) {
+    return run;
+  }
+  return {
+    ok: true,
+    value: {
+      contractVersion: CONTRACT_VERSION,
+      entrySlug: entrySlug.value,
+      run: run.value,
       rightsConfirmed: true,
     },
   };

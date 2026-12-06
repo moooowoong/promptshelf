@@ -7,11 +7,33 @@ import { validateCatalogDirectory } from "../scripts/validate-catalog.ts";
 const REPO_ROOT = resolve(import.meta.dirname, "..");
 
 describe("seed catalog discovery and governance policies", () => {
-  it("validates all seed JSON entries in catalog/entries without hardcoded filenames", () => {
-    const result = validateCatalogDirectory(join(REPO_ROOT, "catalog", "entries"));
+  it("validates all seed JSON entries in catalog/entries without hardcoded filenames and verifies R5 baseSampleId + kimi runs on all 5 prompt seeds", () => {
+    const entriesDir = join(REPO_ROOT, "catalog", "entries");
+    const result = validateCatalogDirectory(entriesDir);
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.checkedCount).toBe(6);
+    }
+
+    const promptSlugs = [
+      "natural-skin-retouch",
+      "editorial-cafe-lighting",
+      "studio-profile-headshot",
+      "night-grain-color-fix",
+      "minimal-object-studio",
+    ];
+    for (const slug of promptSlugs) {
+      const raw = JSON.parse(readFileSync(join(entriesDir, `${slug}.json`), "utf8")) as {
+        referenceMedia?: { baseSampleId?: string };
+        modelRuns?: readonly { modelFamily?: string; track?: string }[];
+      };
+      expect(raw.referenceMedia?.baseSampleId, `${slug} missing baseSampleId`).toBeTruthy();
+      expect(
+        raw.modelRuns?.some(
+          (run) => run.modelFamily === "kimi" && run.track === "prompt-architect",
+        ),
+        `${slug} missing kimi prompt-architect run`,
+      ).toBe(true);
     }
   });
 

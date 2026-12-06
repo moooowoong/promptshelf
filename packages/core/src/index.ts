@@ -1,10 +1,55 @@
 export type EntrySlug = string & { readonly __brand: "EntrySlug" };
+export type YearMonthStamp = string & { readonly __brand: "YearMonthStamp" };
 
 export type ParseResult<T> =
   | { readonly ok: true; readonly value: T }
   | { readonly ok: false; readonly error: string };
 
 export type SocialPlatform = "threads" | "instagram";
+export type BenchmarkModelFamily = "chatgpt" | "gemini" | "grok" | "kimi";
+export type BenchmarkTrack = "image-edit" | "image-generation" | "prompt-architect";
+export type BenchmarkSurface = "web-session" | "app-session";
+
+export interface BenchmarkFairnessLock {
+  readonly baseSampleId: EntrySlug;
+  readonly firstPassConfirmed: true;
+  readonly noPostEditConfirmed: true;
+  readonly executionSurface: BenchmarkSurface;
+  readonly testedYearMonth: YearMonthStamp;
+}
+
+export type ModelBenchmarkRun =
+  | {
+      readonly track: "image-edit";
+      readonly modelFamily: BenchmarkModelFamily;
+      readonly modelLabel: string;
+      readonly outputAssetUrl: string;
+      readonly fairness: BenchmarkFairnessLock;
+    }
+  | {
+      readonly track: "image-generation";
+      readonly modelFamily: BenchmarkModelFamily;
+      readonly modelLabel: string;
+      readonly outputAssetUrl: string;
+      readonly fairness: BenchmarkFairnessLock;
+    }
+  | {
+      readonly track: "prompt-architect";
+      readonly modelFamily: BenchmarkModelFamily;
+      readonly modelLabel: string;
+      readonly structuredNotes: readonly [string, ...string[]];
+      readonly fairness: BenchmarkFairnessLock;
+    };
+
+export type PortraitModelBenchmarkRun = Exclude<
+  ModelBenchmarkRun,
+  { readonly track: "image-generation" }
+>;
+
+export interface ExternalReferenceMedia {
+  readonly baseSampleId: EntrySlug;
+  readonly beforeAssetUrl?: string;
+}
 
 export interface TemplateVariable {
   readonly key: string;
@@ -41,6 +86,8 @@ export type CatalogEntry =
       readonly variables: readonly TemplateVariable[];
       readonly tags: readonly string[];
       readonly attribution: SourceAttribution;
+      readonly referenceMedia?: ExternalReferenceMedia;
+      readonly modelRuns?: readonly [PortraitModelBenchmarkRun, ...PortraitModelBenchmarkRun[]];
     }
   | {
       readonly kind: "general-prompt";
@@ -52,6 +99,8 @@ export type CatalogEntry =
       readonly variables: readonly TemplateVariable[];
       readonly tags: readonly string[];
       readonly attribution: SourceAttribution;
+      readonly referenceMedia?: ExternalReferenceMedia;
+      readonly modelRuns?: readonly [ModelBenchmarkRun, ...ModelBenchmarkRun[]];
     }
   | {
       readonly kind: "agent-skill";
@@ -65,8 +114,39 @@ export type CatalogEntry =
     };
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const YEAR_MONTH_PATTERN = /^(20[2-9][0-9])-(0[1-9]|1[0-2])$/;
 const VARIABLE_KEY_PATTERN = /^[a-z][a-z0-9_]{0,31}$/;
 const PLACEHOLDER_SCAN_PATTERN = /\{\{([^{}]+)\}\}/g;
+
+const BENCHMARK_MODELS = new Set<BenchmarkModelFamily>(["chatgpt", "gemini", "grok", "kimi"]);
+const BENCHMARK_SURFACES = new Set<BenchmarkSurface>(["web-session", "app-session"]);
+
+const IPV4_LOOPBACK_PATTERN = /^127(?:\.\d{1,3}){3}$/;
+const IPV6_MAPPED_LOOPBACK_PATTERN = /^::ffff:7f[0-9a-f]{2}:[0-9a-f]{1,4}$/;
+
+function isForbiddenLocalOrLoopbackHost(rawHostname: string): boolean {
+  const host = rawHostname.toLowerCase().replace(/\.+$/, "");
+  if (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host === "0.0.0.0" ||
+    IPV4_LOOPBACK_PATTERN.test(host)
+  ) {
+    return true;
+  }
+  if (host.startsWith("[") && host.endsWith("]")) {
+    const ipv6 = host.slice(1, -1);
+    if (
+      ipv6 === "::1" ||
+      ipv6 === "::" ||
+      ipv6 === "::ffff:0:0" ||
+      IPV6_MAPPED_LOOPBACK_PATTERN.test(ipv6)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function hasForbiddenMultilineChars(text: string): boolean {
   for (let i = 0; i < text.length; i += 1) {
@@ -233,6 +313,12 @@ export function validateSafeHttpsUrl(options: {
     return { ok: false, error: `${options.fieldName} must not specify a custom port` };
   }
   const hostname = parsed.hostname.toLowerCase();
+  if (isForbiddenLocalOrLoopbackHost(hostname)) {
+    return {
+      ok: false,
+      error: `${options.fieldName} must not target localhost or loopback addresses`,
+    };
+  }
   if (options.allowedHosts !== undefined && !options.allowedHosts.has(hostname)) {
     return {
       ok: false,
@@ -278,6 +364,253 @@ export function parseEntrySlug(input: unknown): ParseResult<EntrySlug> {
     };
   }
   return { ok: true, value: input as EntrySlug };
+}
+
+export function parseYearMonthStamp(input: unknown): ParseResult<YearMonthStamp> {
+  if (typeof input !== "string" || !YEAR_MONTH_PATTERN.test(input)) {
+    return {
+      ok: false,
+      error: "testedYearMonth must match YYYY-MM between 2020-01 and 2099-12",
+    };
+  }
+  return { ok: true, value: input as YearMonthStamp };
+}
+
+const REFERENCE_MEDIA_KEYS = new Set(["baseSampleId", "beforeAssetUrl"]);
+const FAIRNESS_LOCK_KEYS = new Set([
+  "baseSampleId",
+  "firstPassConfirmed",
+  "noPostEditConfirmed",
+  "executionSurface",
+  "testedYearMonth",
+]);
+const VISUAL_RUN_KEYS = new Set([
+  "track",
+  "modelFamily",
+  "modelLabel",
+  "outputAssetUrl",
+  "fairness",
+]);
+const ARCHITECT_RUN_KEYS = new Set([
+  "track",
+  "modelFamily",
+  "modelLabel",
+  "structuredNotes",
+  "fairness",
+]);
+
+function parseReferenceMedia(input: unknown): ParseResult<ExternalReferenceMedia> {
+  if (!isPlainRecord(input)) {
+    return { ok: false, error: "referenceMedia must be an object" };
+  }
+  const keyCheck = ensureAllowedKeys(input, REFERENCE_MEDIA_KEYS, "referenceMedia");
+  if (!keyCheck.ok) {
+    return keyCheck;
+  }
+  const baseSampleId = parseEntrySlug(getOwn(input, "baseSampleId"));
+  if (!baseSampleId.ok) {
+    return { ok: false, error: `referenceMedia.baseSampleId: ${baseSampleId.error}` };
+  }
+  const rawBeforeUrl = getOwn(input, "beforeAssetUrl");
+  if (rawBeforeUrl !== undefined) {
+    const checkedUrl = validateSafeHttpsUrl({
+      rawUrl: rawBeforeUrl,
+      fieldName: "referenceMedia.beforeAssetUrl",
+      requirePath: true,
+    });
+    if (!checkedUrl.ok) {
+      return checkedUrl;
+    }
+    return {
+      ok: true,
+      value: {
+        baseSampleId: baseSampleId.value,
+        beforeAssetUrl: checkedUrl.value,
+      },
+    };
+  }
+  return {
+    ok: true,
+    value: {
+      baseSampleId: baseSampleId.value,
+    },
+  };
+}
+
+function parseFairnessLock(input: unknown): ParseResult<BenchmarkFairnessLock> {
+  if (!isPlainRecord(input)) {
+    return { ok: false, error: "fairness must be an object" };
+  }
+  const keyCheck = ensureAllowedKeys(input, FAIRNESS_LOCK_KEYS, "fairness");
+  if (!keyCheck.ok) {
+    return keyCheck;
+  }
+  const baseSampleId = parseEntrySlug(getOwn(input, "baseSampleId"));
+  if (!baseSampleId.ok) {
+    return { ok: false, error: `fairness.baseSampleId: ${baseSampleId.error}` };
+  }
+  if (getOwn(input, "firstPassConfirmed") !== true) {
+    return { ok: false, error: "fairness.firstPassConfirmed must be true" };
+  }
+  if (getOwn(input, "noPostEditConfirmed") !== true) {
+    return { ok: false, error: "fairness.noPostEditConfirmed must be true" };
+  }
+  const rawSurface = getOwn(input, "executionSurface");
+  if (typeof rawSurface !== "string" || !BENCHMARK_SURFACES.has(rawSurface as BenchmarkSurface)) {
+    return { ok: false, error: 'fairness.executionSurface must be "web-session" or "app-session"' };
+  }
+  const testedYearMonth = parseYearMonthStamp(getOwn(input, "testedYearMonth"));
+  if (!testedYearMonth.ok) {
+    return testedYearMonth;
+  }
+  return {
+    ok: true,
+    value: {
+      baseSampleId: baseSampleId.value,
+      firstPassConfirmed: true,
+      noPostEditConfirmed: true,
+      executionSurface: rawSurface as BenchmarkSurface,
+      testedYearMonth: testedYearMonth.value,
+    },
+  };
+}
+
+export function parseModelBenchmarkRun(input: unknown): ParseResult<ModelBenchmarkRun> {
+  if (!isPlainRecord(input)) {
+    return { ok: false, error: "modelRun must be an object" };
+  }
+  const rawModelFamily = getOwn(input, "modelFamily");
+  if (
+    typeof rawModelFamily !== "string" ||
+    !BENCHMARK_MODELS.has(rawModelFamily as BenchmarkModelFamily)
+  ) {
+    return {
+      ok: false,
+      error: 'modelRun.modelFamily must be "chatgpt", "gemini", "grok", or "kimi"',
+    };
+  }
+  const modelFamily = rawModelFamily as BenchmarkModelFamily;
+
+  const modelLabel = parseSingleLineString(getOwn(input, "modelLabel"), "modelRun.modelLabel", 120);
+  if (!modelLabel.ok) {
+    return modelLabel;
+  }
+  const fairness = parseFairnessLock(getOwn(input, "fairness"));
+  if (!fairness.ok) {
+    return fairness;
+  }
+
+  const track = getOwn(input, "track");
+  if (track === "image-edit" || track === "image-generation") {
+    const keyCheck = ensureAllowedKeys(input, VISUAL_RUN_KEYS, `modelRun(${track})`);
+    if (!keyCheck.ok) {
+      return keyCheck;
+    }
+    const outputAssetUrl = validateSafeHttpsUrl({
+      rawUrl: getOwn(input, "outputAssetUrl"),
+      fieldName: "modelRun.outputAssetUrl",
+      requirePath: true,
+    });
+    if (!outputAssetUrl.ok) {
+      return outputAssetUrl;
+    }
+    return {
+      ok: true,
+      value: {
+        track,
+        modelFamily,
+        modelLabel: modelLabel.value,
+        outputAssetUrl: outputAssetUrl.value,
+        fairness: fairness.value,
+      },
+    };
+  }
+
+  if (track === "prompt-architect") {
+    const keyCheck = ensureAllowedKeys(input, ARCHITECT_RUN_KEYS, "modelRun(prompt-architect)");
+    if (!keyCheck.ok) {
+      return keyCheck;
+    }
+    const notes = parseNonEmptyStringTuple(
+      getOwn(input, "structuredNotes"),
+      "modelRun.structuredNotes",
+    );
+    if (!notes.ok) {
+      return notes;
+    }
+    if (notes.value.length > 12) {
+      return { ok: false, error: "modelRun.structuredNotes must contain 1..12 items" };
+    }
+    return {
+      ok: true,
+      value: {
+        track: "prompt-architect",
+        modelFamily,
+        modelLabel: modelLabel.value,
+        structuredNotes: notes.value,
+        fairness: fairness.value,
+      },
+    };
+  }
+
+  return {
+    ok: false,
+    error: 'modelRun.track must be "image-edit", "image-generation", or "prompt-architect"',
+  };
+}
+
+function parseEntryModelRuns(options: {
+  readonly rawRuns: unknown;
+  readonly entryKind: "portrait-retouch" | "general-prompt";
+  readonly referenceMedia?: ExternalReferenceMedia | undefined;
+}): ParseResult<readonly [ModelBenchmarkRun, ...ModelBenchmarkRun[]]> {
+  if (
+    !Array.isArray(options.rawRuns) ||
+    options.rawRuns.length === 0 ||
+    options.rawRuns.length > 4
+  ) {
+    return { ok: false, error: "modelRuns must be a non-empty array of 1..4 items" };
+  }
+  const seenModels = new Set<BenchmarkModelFamily>();
+  const runs: ModelBenchmarkRun[] = [];
+  let sharedBaseSampleId: EntrySlug | undefined = options.referenceMedia?.baseSampleId;
+
+  for (const rawItem of options.rawRuns) {
+    const parsedRun = parseModelBenchmarkRun(rawItem);
+    if (!parsedRun.ok) {
+      return parsedRun;
+    }
+    if (options.entryKind === "portrait-retouch" && parsedRun.value.track === "image-generation") {
+      return {
+        ok: false,
+        error: 'portrait-retouch modelRuns cannot use track "image-generation"',
+      };
+    }
+    if (seenModels.has(parsedRun.value.modelFamily)) {
+      return {
+        ok: false,
+        error: `duplicate modelFamily "${parsedRun.value.modelFamily}" in modelRuns`,
+      };
+    }
+    seenModels.add(parsedRun.value.modelFamily);
+
+    if (sharedBaseSampleId === undefined) {
+      sharedBaseSampleId = parsedRun.value.fairness.baseSampleId;
+    } else if (parsedRun.value.fairness.baseSampleId !== sharedBaseSampleId) {
+      return {
+        ok: false,
+        error: `modelRuns baseSampleId mismatch: expected "${sharedBaseSampleId}" but got "${parsedRun.value.fairness.baseSampleId}"`,
+      };
+    }
+
+    runs.push(parsedRun.value);
+  }
+
+  const [first, ...rest] = runs;
+  if (first === undefined) {
+    return { ok: false, error: "modelRuns must contain at least one item" };
+  }
+  return { ok: true, value: [first, ...rest] };
 }
 
 const ATTRIBUTION_KEYS = new Set([
@@ -478,6 +811,8 @@ const PORTRAIT_ENTRY_KEYS = new Set([
   "variables",
   "tags",
   "attribution",
+  "referenceMedia",
+  "modelRuns",
 ]);
 
 const GENERAL_ENTRY_KEYS = new Set([
@@ -490,6 +825,8 @@ const GENERAL_ENTRY_KEYS = new Set([
   "variables",
   "tags",
   "attribution",
+  "referenceMedia",
+  "modelRuns",
 ]);
 
 const SKILL_ENTRY_KEYS = new Set([
@@ -554,6 +891,31 @@ export function parseCatalogEntry(input: unknown): ParseResult<CatalogEntry> {
     if (!variables.ok) {
       return variables;
     }
+    let referenceMedia: ExternalReferenceMedia | undefined;
+    const rawRefMedia = getOwn(input, "referenceMedia");
+    if (rawRefMedia !== undefined) {
+      const parsedRef = parseReferenceMedia(rawRefMedia);
+      if (!parsedRef.ok) {
+        return parsedRef;
+      }
+      referenceMedia = parsedRef.value;
+    }
+    let modelRuns: readonly [PortraitModelBenchmarkRun, ...PortraitModelBenchmarkRun[]] | undefined;
+    const rawRuns = getOwn(input, "modelRuns");
+    if (rawRuns !== undefined) {
+      const parsedRuns = parseEntryModelRuns({
+        rawRuns,
+        entryKind: "portrait-retouch",
+        referenceMedia,
+      });
+      if (!parsedRuns.ok) {
+        return parsedRuns;
+      }
+      modelRuns = parsedRuns.value as unknown as readonly [
+        PortraitModelBenchmarkRun,
+        ...PortraitModelBenchmarkRun[],
+      ];
+    }
     return {
       ok: true,
       value: {
@@ -567,6 +929,8 @@ export function parseCatalogEntry(input: unknown): ParseResult<CatalogEntry> {
         variables: variables.value,
         tags: tags.value,
         attribution: attribution.value,
+        ...(referenceMedia !== undefined ? { referenceMedia } : {}),
+        ...(modelRuns !== undefined ? { modelRuns } : {}),
       },
     };
   }
@@ -588,6 +952,28 @@ export function parseCatalogEntry(input: unknown): ParseResult<CatalogEntry> {
     if (!variables.ok) {
       return variables;
     }
+    let referenceMedia: ExternalReferenceMedia | undefined;
+    const rawRefMedia = getOwn(input, "referenceMedia");
+    if (rawRefMedia !== undefined) {
+      const parsedRef = parseReferenceMedia(rawRefMedia);
+      if (!parsedRef.ok) {
+        return parsedRef;
+      }
+      referenceMedia = parsedRef.value;
+    }
+    let modelRuns: readonly [ModelBenchmarkRun, ...ModelBenchmarkRun[]] | undefined;
+    const rawRuns = getOwn(input, "modelRuns");
+    if (rawRuns !== undefined) {
+      const parsedRuns = parseEntryModelRuns({
+        rawRuns,
+        entryKind: "general-prompt",
+        referenceMedia,
+      });
+      if (!parsedRuns.ok) {
+        return parsedRuns;
+      }
+      modelRuns = parsedRuns.value;
+    }
     return {
       ok: true,
       value: {
@@ -600,6 +986,8 @@ export function parseCatalogEntry(input: unknown): ParseResult<CatalogEntry> {
         variables: variables.value,
         tags: tags.value,
         attribution: attribution.value,
+        ...(referenceMedia !== undefined ? { referenceMedia } : {}),
+        ...(modelRuns !== undefined ? { modelRuns } : {}),
       },
     };
   }
@@ -787,4 +1175,46 @@ export function toSkillMarkdown(options: { readonly entry: CatalogEntry }): stri
       return exhaustiveCheck;
     }
   }
+}
+
+export function applyModelRunToEntry(options: {
+  readonly entry: CatalogEntry;
+  readonly run: ModelBenchmarkRun;
+  readonly onExistingModel?: "replace" | "reject";
+}): ParseResult<CatalogEntry> {
+  const { entry, run, onExistingModel = "replace" } = options;
+  if (entry.kind === "agent-skill") {
+    return { ok: false, error: "agent-skill entries do not support modelRuns" };
+  }
+
+  const parsedRun = parseModelBenchmarkRun(run);
+  if (!parsedRun.ok) {
+    return parsedRun;
+  }
+
+  const existingRuns: readonly ModelBenchmarkRun[] = entry.modelRuns ?? [];
+  const existingIdx = existingRuns.findIndex(
+    (item) => item.modelFamily === parsedRun.value.modelFamily,
+  );
+  if (existingIdx !== -1 && onExistingModel === "reject") {
+    return {
+      ok: false,
+      error: `modelFamily "${parsedRun.value.modelFamily}" already exists on entry "${entry.slug}"`,
+    };
+  }
+
+  const nextRuns: ModelBenchmarkRun[] =
+    existingIdx === -1
+      ? [...existingRuns, parsedRun.value]
+      : existingRuns.map((item, idx) => (idx === existingIdx ? parsedRun.value : item));
+
+  const nextReferenceMedia: ExternalReferenceMedia = entry.referenceMedia ?? {
+    baseSampleId: parsedRun.value.fairness.baseSampleId,
+  };
+
+  return parseCatalogEntry({
+    ...entry,
+    referenceMedia: nextReferenceMedia,
+    modelRuns: nextRuns,
+  });
 }

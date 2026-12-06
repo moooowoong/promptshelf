@@ -32,5 +32,27 @@
     "sourcePlatform": "community",
     "spdxLicense": "MIT",
     "licenseNote": "MIT seed recipe authored for PromptShelf"
-  }
+  },
+  "referenceMedia": {
+    "baseSampleId": "portrait-corridor-harsh"
+  },
+  "modelRuns": [
+    {
+      "track": "prompt-architect",
+      "modelFamily": "kimi",
+      "modelLabel": "Kimi K2.5",
+      "structuredNotes": [
+        "의상 디테일과 어깨·머리카락 경계면 보존 잠금이 배경 교체 명령 시 생기는 경계 오려내기 현상을 방지함",
+        "공간 배경(backdrop)과 렌즈 심도(lens) 슬롯이 인물 조명 방향 일치 조건과 결합되어 합성 이질감을 줄임",
+        "강한 복도 조명 기준 샘플(portrait-corridor-harsh)에서 인물 노출 고정 후 주변 광원 재해석 구조가 명확함"
+      ],
+      "fairness": {
+        "baseSampleId": "portrait-corridor-harsh",
+        "firstPassConfirmed": true,
+        "noPostEditConfirmed": true,
+        "executionSurface": "web-session",
+        "testedYearMonth": "2026-12"
+      }
+    }
+  ]
 }

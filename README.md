@@ -13,9 +13,9 @@
 이 프로젝트는 텍스트 규격·코어 엔진과 호스팅 웹서비스를 분리하는 오픈코어 2-저장소 원칙을 따릅니다.
 
 - **이 저장소 (`promptshelf`, MIT 공개)**:
-  - [`packages/core`](packages/core): 인물보정 보존 조건(`preservationLocks`) 강제 파서, 옵션 변수(`{{variable}}`) 조립기, 표준 `SKILL.md` 변환기
-  - [`packages/cloud-contract`](packages/cloud-contract): 호스팅 웹서비스와 로컬 도구·클라이언트가 주고받는 소셜 URL 수집 요청, 전후 비교 미리보기 작업 상태, 카탈로그 동기화 와이어 계약
-  - [`catalog/entries`](catalog/entries): 원작자 출처와 배포 조건이 확인된 공개 시드 프롬프트·skill JSON 카탈로그
+  - [`packages/core`](packages/core): 인물보정 보존 조건(`preservationLocks`) 강제 파서, 옵션 변수(`{{variable}}`) 조립기, 표준 `SKILL.md` 변환기, 외부 `https://` 참조 미디어 및 4대 모델(`chatgpt` · `gemini` · `grok` · `kimi`) 공정 비교 기록 검증기
+  - [`packages/cloud-contract`](packages/cloud-contract): 호스팅 웹서비스와 로컬 도구·클라이언트가 주고받는 소셜 URL 수집 요청, 멀티모델 1차 결과 기여 요청, 전후 비교 미리보기 작업 상태, 카탈로그 동기화 와이어 계약
+  - [`catalog/entries`](catalog/entries): 원작자 출처와 배포 조건이 확인된 공개 시드 프롬프트·skill JSON 카탈로그(저장소 내 이미지 바이너리 반입 금지, 선택적 외부 `https://` 자산 URL 참조 지원)
 - **별도 비공개 저장소 (`promptshelf-cloud`, 미포함)**:
   - 상용 웹 갤러리 및 전후 비교 슬라이더 UI, 계정 인증, 구독·결제, 스레드·인스타그램 링크 수집 워커, 모델 프로바이더 호출 대행, 운영 데이터베이스·Terraform 배포 구성은 비공개 저장소에서 이 공개 저장소의 불변 커밋을 값 고정해 운영합니다.
   - 상세 경계는 [`docs/oss-and-cloud-boundary.md`](docs/oss-and-cloud-boundary.md) 및 [`docs/adr/0001-open-core-and-hosted-boundary.md`](docs/adr/0001-open-core-and-hosted-boundary.md)를 참고하세요.

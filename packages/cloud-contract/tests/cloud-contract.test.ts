@@ -3,6 +3,7 @@ import { parseCatalogEntry } from "@promptshelf/core";
 import {
   CONTRACT_VERSION,
   parseCatalogSyncBatch,
+  parseModelRunSubmissionRequest,
   parsePreviewJobState,
   parseSocialIngestRequest,
 } from "@promptshelf/cloud-contract";
@@ -269,6 +270,69 @@ describe("@promptshelf/cloud-contract", () => {
         revision: "main",
         upserts: [sampleEntry.value],
         removedSlugs: [],
+      }).ok,
+    ).toBe(false);
+  });
+
+  it("validates ModelRunSubmissionRequest for visual and prompt-architect tracks and rejects unconfirmed rights or unexpected keys", () => {
+    const validVisual = parseModelRunSubmissionRequest({
+      contractVersion: CONTRACT_VERSION,
+      entrySlug: "natural-skin-retouch",
+      rightsConfirmed: true,
+      run: {
+        track: "image-edit",
+        modelFamily: "chatgpt",
+        modelLabel: "ChatGPT Web Image Edit",
+        outputAssetUrl: "https://cdn.promptshelf.example/runs/natural-skin-chatgpt.jpg",
+        fairness: {
+          baseSampleId: "portrait-indoor-fluorescent",
+          firstPassConfirmed: true,
+          noPostEditConfirmed: true,
+          executionSurface: "web-session",
+          testedYearMonth: "2026-12",
+        },
+      },
+    });
+    expect(validVisual.ok).toBe(true);
+
+    const validArchitect = parseModelRunSubmissionRequest({
+      contractVersion: CONTRACT_VERSION,
+      entrySlug: "natural-skin-retouch",
+      rightsConfirmed: true,
+      run: {
+        track: "prompt-architect",
+        modelFamily: "kimi",
+        modelLabel: "Kimi K2",
+        structuredNotes: ["Preserves bone structure", "Caps edits to lighting and tone"],
+        fairness: {
+          baseSampleId: "portrait-indoor-fluorescent",
+          firstPassConfirmed: true,
+          noPostEditConfirmed: true,
+          executionSurface: "web-session",
+          testedYearMonth: "2026-12",
+        },
+      },
+    });
+    expect(validArchitect.ok).toBe(true);
+
+    // Unconfirmed rights rejected
+    expect(
+      parseModelRunSubmissionRequest({
+        contractVersion: CONTRACT_VERSION,
+        entrySlug: "natural-skin-retouch",
+        rightsConfirmed: false,
+        run: validVisual.ok ? validVisual.value.run : {},
+      }).ok,
+    ).toBe(false);
+
+    // Extra spoofed account field rejected
+    expect(
+      parseModelRunSubmissionRequest({
+        contractVersion: CONTRACT_VERSION,
+        entrySlug: "natural-skin-retouch",
+        rightsConfirmed: true,
+        run: validVisual.ok ? validVisual.value.run : {},
+        accountId: "spoofed",
       }).ok,
     ).toBe(false);
   });

@@ -36,5 +36,27 @@
     "sourcePlatform": "community",
     "spdxLicense": "MIT",
     "licenseNote": "MIT seed recipe authored for PromptShelf"
-  }
+  },
+  "referenceMedia": {
+    "baseSampleId": "portrait-room-casual"
+  },
+  "modelRuns": [
+    {
+      "track": "prompt-architect",
+      "modelFamily": "kimi",
+      "modelLabel": "Kimi K2.5",
+      "structuredNotes": [
+        "비대칭 디테일·점·헤어라인 보존 잠금과 정장 강제 합성 금지 조건이 헤드샷 생성 시 흔한 타인 얼굴 치환을 차단함",
+        "무지 배경(backdrop)과 스튜디오 조명(lighting) 슬롯만으로 인상 정돈 범위를 제한해 원본 정체성 유지를 보장함",
+        "일상 실내 기준 샘플(portrait-room-casual)의 목선·어깨 연결부를 그대로 두고 배경만 분리하는 지시가 구체적임"
+      ],
+      "fairness": {
+        "baseSampleId": "portrait-room-casual",
+        "firstPassConfirmed": true,
+        "noPostEditConfirmed": true,
+        "executionSurface": "web-session",
+        "testedYearMonth": "2026-12"
+      }
+    }
+  ]
 }

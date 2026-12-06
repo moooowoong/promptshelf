@@ -6,6 +6,10 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
+  "references": [
+    { "path": "./packages/core" },
+    { "path": "./packages/cloud-contract" }
+  ],
   "include": [
     "scripts/**/*.ts",
     "tests/**/*.ts",

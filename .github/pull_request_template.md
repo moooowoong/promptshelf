@@ -35,6 +35,6 @@ Fixes #
 
 ## Content, Portrait & Upstream Rights Boundary
 
-- [ ] No real personal photos without documented consent, private account data, or secrets are committed or attached to this PR.
-- [ ] Every catalog entry includes a verified `spdxLicense` (`MIT` or `CC0-1.0`) and accurate creator `attribution` authorized for redistribution.
+- [ ] No real personal photos without documented consent, private account data, or secrets are committed, linked via external `https://` URLs, or attached to this PR.
+- [ ] Every catalog entry includes a verified `spdxLicense` (`MIT` or `CC0-1.0`) and accurate creator `attribution` authorized for redistribution, and any `modelRuns` entries reflect genuine 1st-pass unretouched captures on the shared `baseSampleId`.
 - [ ] No proprietary upstream skill-installer source, paid prompt marketplace content, or restricted assets were copied or mechanically translated.
