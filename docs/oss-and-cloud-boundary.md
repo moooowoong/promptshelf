@@ -2,11 +2,9 @@
 
 이 문서는 `promptshelf` 공개 오픈소스 저장소(MIT License)와 별도로 운영되는 비공개 호스팅 웹서비스(`promptshelf-cloud`) 사이의 책임 경계와 보안 분담을 정의한다.
 
-## 1. 벤치마크 배경 (Orca 모델)
+## 1. 오픈코어 분리 설계 원칙
 
-Orca(`stablyai/orca`) 공개 저장소 문서(`README.md`, `cloud/README.md`)를 확인하면 로컬 실행 엔진·CLI·셀프호스팅 구성요소와 클라우드 통신 계약(`connector-contract`, `relay-contract`, `push-contract`)은 공개 MIT 저장소에 두고, 호스팅 커넥터 본체·운영 데이터베이스·Terraform 배포 구성은 비공개 저장소에서 공개 리비전을 값 고정해 결합한다.
-
-`promptshelf`도 동일한 2-저장소 분리를 채택한다.
+도메인 파서·단일 패스 렌더러·CLI 검증기 및 클라우드 통신 와이어 계약은 공개 MIT 저장소(`promptshelf`)에 두고, 호스팅 웹 프론트엔드·합성 미디어 자산·수집 워커·운영 데이터베이스·배포 구성은 별도 비공개 저장소(`promptshelf-cloud`)에서 공개 리비전을 값 고정해 단방향으로 결합한다.
 
 ## 2. 저장소별 소유 범위와 보안 책임
 

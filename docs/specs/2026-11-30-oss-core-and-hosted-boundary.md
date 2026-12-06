@@ -14,7 +14,7 @@ ready_for_build_cycle: true
 
 ## 목적과 배경
 
-스레드·인스타그램에서 유통되는 인물보정 프롬프트와 범용 프롬프트, 에이전트용 `SKILL.md` 지침을 구조화해 다루는 공개 오픈소스 저장소(`promptshelf`)의 초기 기준 구조와 도메인 계약을 정의한다. Orca(`stablyai/orca`) 공개 문서(`cloud/README.md`)의 저장소 분리 원칙을 적용해 공개 오픈소스에는 도메인 코어(`@promptshelf/core`), 호스팅 연동 와이어 계약(`@promptshelf/cloud-contract`), 재배포 허락이 확인된 시드 카탈로그(`catalog/`), 최신 오픈소스 보안·기여 정책만 두고, 실제 상용 호스팅 웹서비스 본체는 이 저장소 밖의 비공개 영역으로 분리한다.
+스레드·인스타그램에서 유통되는 인물보정 프롬프트와 범용 프롬프트, 에이전트용 `SKILL.md` 지침을 구조화해 다루는 공개 오픈소스 저장소(`promptshelf`)의 초기 기준 구조와 도메인 계약을 정의한다. 오픈코어 2-저장소 분리 원칙을 적용해 공개 오픈소스에는 도메인 코어(`@promptshelf/core`), 호스팅 연동 와이어 계약(`@promptshelf/cloud-contract`), 재배포 허락이 확인된 시드 카탈로그(`catalog/`), 최신 오픈소스 보안·기여 정책만 두고, 실제 상용 호스팅 웹서비스 본체는 이 저장소 밖의 비공개 영역으로 분리한다.
 
 ## 요구사항 (Requirements)
 
@@ -88,7 +88,7 @@ ready_for_build_cycle: true
 - 코어 패키지 (신규): `packages/core/package.json`, `packages/core/tsconfig.json`, `packages/core/src/index.ts`, `packages/core/tests/core.test.ts`
 - 클라우드 계약 패키지 (신규): `packages/cloud-contract/package.json`, `packages/cloud-contract/tsconfig.json`, `packages/cloud-contract/src/index.ts`, `packages/cloud-contract/tests/cloud-contract.test.ts`
 - 시드 카탈로그 및 검사 (신규): `catalog/entries/natural-skin-retouch.json`, `catalog/entries/editorial-cafe-lighting.json`, `catalog/entries/portrait-retouch-skill.json`, `scripts/validate-catalog.ts`, `tests/governance-and-catalog.test.ts`
-- 문서 (기준 명세·ADR 작성 완료, 나머지 신규): `docs/README.md`, `docs/oss-and-cloud-boundary.md`, `docs/backlog/README.md`, `docs/adr/0001-orca-style-open-core-and-hosted-boundary.md`, `docs/specs/2026-11-30-oss-core-and-hosted-boundary.md`, `docs/specs/2026-11-30-oss-core-and-hosted-boundary.easy.md`
+- 문서 (기준 명세·ADR 작성 완료, 나머지 신규): `docs/README.md`, `docs/oss-and-cloud-boundary.md`, `docs/backlog/README.md`, `docs/adr/0001-open-core-and-hosted-boundary.md`, `docs/specs/2026-11-30-oss-core-and-hosted-boundary.md`, `docs/specs/2026-11-30-oss-core-and-hosted-boundary.easy.md`
 
 ## 인터페이스 계약 diff
 

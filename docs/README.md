@@ -7,7 +7,7 @@
 | 문서 | 역할 |
 | --- | --- |
 | [`oss-and-cloud-boundary.md`](oss-and-cloud-boundary.md) | 공개 오픈소스(MIT)와 비공개 호스팅 웹서비스(`promptshelf-cloud`)의 경계 기준 |
-| [`adr/0001-orca-style-open-core-and-hosted-boundary.md`](adr/0001-orca-style-open-core-and-hosted-boundary.md) | Orca 방식 2-저장소 분리 및 최신 오픈소스 정책 채택 결정 |
+| [`adr/0001-open-core-and-hosted-boundary.md`](adr/0001-open-core-and-hosted-boundary.md) | 오픈코어 2-저장소 분리 및 최신 오픈소스 보안·기여 정책 채택 결정 |
 | [`specs/2026-11-30-oss-core-and-hosted-boundary.md`](specs/2026-11-30-oss-core-and-hosted-boundary.md) | 초기 도메인 코어·와이어 계약·카탈로그 검사 기준 명세 |
 | [`specs/2026-11-30-oss-core-and-hosted-boundary.easy.md`](specs/2026-11-30-oss-core-and-hosted-boundary.easy.md) | 비개발 승인자도 바로 읽을 수 있는 쉬운 명세 |
 | [`backlog/README.md`](backlog/README.md) | 후속 작업 및 향후 검토 후보 목록 |

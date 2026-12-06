@@ -1,7 +1,7 @@
 packages:
   - packages/*
 
-# Supply-chain defense (Orca pattern): block packages published less than 72 hours (4320 minutes) ago.
+# Supply-chain defense: block packages published less than 72 hours (4320 minutes) ago.
 minimumReleaseAge: 4320
 
 # Explicitly restrict lifecycle postinstall build scripts to vetted packages only.

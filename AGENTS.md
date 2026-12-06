@@ -8,12 +8,12 @@
 
 - 문서 허브: [`docs/README.md`](docs/README.md)
 - 공개·비공개 경계: [`docs/oss-and-cloud-boundary.md`](docs/oss-and-cloud-boundary.md)
-- 아키텍처 결정 기록: [`docs/adr/0001-orca-style-open-core-and-hosted-boundary.md`](docs/adr/0001-orca-style-open-core-and-hosted-boundary.md)
+- 아키텍처 결정 기록: [`docs/adr/0001-open-core-and-hosted-boundary.md`](docs/adr/0001-open-core-and-hosted-boundary.md)
 - 기준 명세: [`docs/specs/2026-11-30-oss-core-and-hosted-boundary.md`](docs/specs/2026-11-30-oss-core-and-hosted-boundary.md)
 
 ## 2. 절대 불변조건 (Hard Invariants)
 
-1. **공개 코어 · 비공개 호스팅 분리 (Orca 모델)**:
+1. **공개 코어 · 비공개 호스팅 분리**:
    - 이 저장소는 MIT 라이선스 공개 코어(`@promptshelf/core`), 호스팅 연동 와이어 계약(`@promptshelf/cloud-contract`), 시드 카탈로그(`catalog/`)만 소유한다.
    - 상용 웹서비스 프론트엔드, 계정 인증·세션, 결제·구독 과금, 소셜 링크 자동 수집 워커, 외부 모델 프로바이더 호출 대행, 운영 Terraform·시크릿은 별도 비공개 저장소(`promptshelf-cloud`) 영역이므로 이 저장소에 커밋하지 않는다.
 2. **인물보정 보존 조건 강제**:
