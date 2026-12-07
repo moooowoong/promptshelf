@@ -1,0 +1,61 @@
+{
+  "kind": "portrait-retouch",
+  "slug": "golden-hour-rooftop-relight",
+  "title": "흐린 날 옥상 스냅 골든아워 역광 리라이팅",
+  "summary": "차갑고 평면적인 흐린 날 옥상 인물 사진에서 얼굴 골격과 트렌치코트 질감은 그대로 유지하고 따뜻한 노을 역광과 해질녘 하늘 심도를 입히는 프롬프트",
+  "targetModels": ["gpt-image-2", "gemini-3-pro-image"],
+  "template": "업로드한 옥상 인물 사진을 편집하세요. 인물의 얼굴 골격, 표정, 헤어라인, 트렌치코트와 니트 의상 주름은 원본 그대로 유지합니다. 평면적인 회색 구름 조명을 {{sun_angle}} 광원으로 전환해 머리카락과 어깨선을 따라 자연스러운 골든 림라이트를 만들고, 배경 하늘과 도심 원경은 {{sky_depth}} 분위기로 마감해 주세요.",
+  "preservationLocks": [
+    "인물의 이목구비 비율, 피부 모공 결, 시선 방향, 포즈를 변형하지 않을 것",
+    "트렌치코트 원단 결, 옷깃 형태, 옥상 난간 구도를 원본 그대로 유지할 것"
+  ],
+  "variables": [
+    {
+      "key": "sun_angle",
+      "label": "역광 각도",
+      "defaultValue": "해 질 녘 낮은 측후면 따뜻한 골든아워 태양광",
+      "allowedValues": [
+        "해 질 녘 낮은 측후면 따뜻한 골든아워 태양광",
+        "부드럽게 확산된 늦오후 앰버 측광"
+      ]
+    },
+    {
+      "key": "sky_depth",
+      "label": "원경 심도",
+      "defaultValue": "85mm f/1.8 심도의 크리미한 앰버 노을 스카이라인 보케",
+      "allowedValues": [
+        "85mm f/1.8 심도의 크리미한 앰버 노을 스카이라인 보케",
+        "50mm f/2.0 표준 심도의 차분한 분홍빛 매직아워 하늘"
+      ]
+    }
+  ],
+  "tags": ["portrait", "relight", "golden-hour", "rooftop"],
+  "attribution": {
+    "authorHandle": "@promptshelf",
+    "sourcePlatform": "community",
+    "spdxLicense": "MIT",
+    "licenseNote": "MIT seed recipe authored for PromptShelf"
+  },
+  "referenceMedia": {
+    "baseSampleId": "portrait-overcast-rooftop"
+  },
+  "modelRuns": [
+    {
+      "track": "prompt-architect",
+      "modelFamily": "kimi",
+      "modelLabel": "Kimi K2.5",
+      "structuredNotes": [
+        "얼굴 골격·피부 모공과 트렌치코트 옷깃 보존 잠금이 역광 재조명 시 의상·얼굴 재합성을 방지함",
+        "역광 각도(sun_angle)와 원경 심도(sky_depth) 슬롯이 전경 림라이트와 배경 노을 색온도를 일관되게 결합함",
+        "흐린 날 옥상 기준 샘플(portrait-overcast-rooftop)에서 그림자 대비 복원과 피부 톤 유지가 균형을 이룸"
+      ],
+      "fairness": {
+        "baseSampleId": "portrait-overcast-rooftop",
+        "firstPassConfirmed": true,
+        "noPostEditConfirmed": true,
+        "executionSurface": "web-session",
+        "testedYearMonth": "2026-12"
+      }
+    }
+  ]
+}

@@ -7,12 +7,12 @@ import { validateCatalogDirectory } from "../scripts/validate-catalog.ts";
 const REPO_ROOT = resolve(import.meta.dirname, "..");
 
 describe("seed catalog discovery and governance policies", () => {
-  it("validates all seed JSON entries in catalog/entries without hardcoded filenames and verifies R5 baseSampleId + kimi runs on all 5 prompt seeds", () => {
+  it("validates all seed JSON entries in catalog/entries without hardcoded filenames and verifies R5 unique baseSampleId + kimi runs on all 10 prompt seeds", () => {
     const entriesDir = join(REPO_ROOT, "catalog", "entries");
     const result = validateCatalogDirectory(entriesDir);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.checkedCount).toBe(6);
+      expect(result.checkedCount).toBe(11);
     }
 
     const promptSlugs = [
@@ -21,13 +21,24 @@ describe("seed catalog discovery and governance policies", () => {
       "studio-profile-headshot",
       "night-grain-color-fix",
       "minimal-object-studio",
+      "golden-hour-rooftop-relight",
+      "glasses-glare-clarity",
+      "rainy-cinema-window-grade",
+      "monochrome-editorial-silver",
+      "ceramic-espresso-editorial",
     ];
+    const seenSampleIds = new Set<string>();
     for (const slug of promptSlugs) {
       const raw = JSON.parse(readFileSync(join(entriesDir, `${slug}.json`), "utf8")) as {
         referenceMedia?: { baseSampleId?: string };
         modelRuns?: readonly { modelFamily?: string; track?: string }[];
       };
-      expect(raw.referenceMedia?.baseSampleId, `${slug} missing baseSampleId`).toBeTruthy();
+      const sampleId = raw.referenceMedia?.baseSampleId;
+      expect(sampleId, `${slug} missing baseSampleId`).toBeTruthy();
+      if (sampleId !== undefined) {
+        expect(seenSampleIds.has(sampleId), `duplicate baseSampleId ${sampleId}`).toBe(false);
+        seenSampleIds.add(sampleId);
+      }
       expect(
         raw.modelRuns?.some(
           (run) => run.modelFamily === "kimi" && run.track === "prompt-architect",
@@ -35,6 +46,7 @@ describe("seed catalog discovery and governance policies", () => {
         `${slug} missing kimi prompt-architect run`,
       ).toBe(true);
     }
+    expect(seenSampleIds.size).toBe(10);
   });
 
   it("isolates failure reasons for malformed JSON, filename-slug mismatch, symlinks, and forbidden image binaries", () => {

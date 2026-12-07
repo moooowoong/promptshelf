@@ -1,0 +1,61 @@
+{
+  "kind": "portrait-retouch",
+  "slug": "rainy-cinema-window-grade",
+  "title": "야간 창가 텅스텐 색쏠림 시네마 35mm 색보정",
+  "summary": "누렇게 뜬 실내 텅스텐 조명 노이즈를 정돈하고 인물의 피부 톤은 깨끗하게 살리면서 비 맺힌 창가에 35mm 시네마 필름 색감을 입히는 프롬프트",
+  "targetModels": ["gpt-image-2", "gemini-3-pro-image"],
+  "template": "업로드한 야간 창가 인물 사진을 색보정하세요. 인물의 이목구비, 시선, 짧은 머리 결, 니트 스웨터 짜임은 원본 그대로 유지합니다. 탁한 노란색 천장 텅스텐 색쏠림과 디지털 컬러 노이즈를 걷어내고 {{film_stock}} 색감으로 암부에는 깊은 시네마 틸(teal) 톤을, 피부에는 깨끗한 중성 웜톤을 복원하며 창문 유리는 {{window_bokeh}} 분위기로 연출해 주세요.",
+  "preservationLocks": [
+    "원본 인물의 얼굴 윤곽, 눈빛, 피부 미세 질감, 스웨터 골지 형태를 그대로 유지할 것",
+    "과도한 디지털 샤픈이나 인위적인 네온 합성 없이 실제 필름 입자와 창가 구도를 보존할 것"
+  ],
+  "variables": [
+    {
+      "key": "film_stock",
+      "label": "시네마 필름 룩",
+      "defaultValue": "코닥 Vision3 500T 35mm 시네마 필름 그레이드",
+      "allowedValues": [
+        "코닥 Vision3 500T 35mm 시네마 필름 그레이드",
+        "시네스틸 800T 차분한 야간 할레이션 필름 그레이드"
+      ]
+    },
+    {
+      "key": "window_bokeh",
+      "label": "창가 빗방울 보케",
+      "defaultValue": "은은한 앰버 가로등 빛이 맺힌 빗방울 유리 반사",
+      "allowedValues": [
+        "은은한 앰버 가로등 빛이 맺힌 빗방울 유리 반사",
+        "잔잔한 심야 도시 불빛이 번지는 습기 어린 창유리"
+      ]
+    }
+  ],
+  "tags": ["portrait", "night-snap", "film-look", "color-grading"],
+  "attribution": {
+    "authorHandle": "@promptshelf",
+    "sourcePlatform": "community",
+    "spdxLicense": "MIT",
+    "licenseNote": "MIT seed recipe authored for PromptShelf"
+  },
+  "referenceMedia": {
+    "baseSampleId": "portrait-subway-tungsten"
+  },
+  "modelRuns": [
+    {
+      "track": "prompt-architect",
+      "modelFamily": "kimi",
+      "modelLabel": "Kimi K2.5",
+      "structuredNotes": [
+        "스웨터 골지·피부 질감 보존 잠금이 저조도 색보정 중 발생하는 노이즈 블러링과 얼굴 뭉개짐을 방지함",
+        "시네마 필름 룩(film_stock)과 창유리 반사(window_bokeh) 분리가 피부 중성 톤과 암부 청록 대비를 안정적으로 유지함",
+        "야간 텅스텐 기준 샘플(portrait-subway-tungsten)에서 황색 캐스트 제거 지시가 명확히 작동함"
+      ],
+      "fairness": {
+        "baseSampleId": "portrait-subway-tungsten",
+        "firstPassConfirmed": true,
+        "noPostEditConfirmed": true,
+        "executionSurface": "web-session",
+        "testedYearMonth": "2026-12"
+      }
+    }
+  ]
+}

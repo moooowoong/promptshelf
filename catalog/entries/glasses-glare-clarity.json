@@ -1,0 +1,61 @@
+{
+  "kind": "portrait-retouch",
+  "slug": "glasses-glare-clarity",
+  "title": "안경 렌즈 모니터 빛반사 제거 및 눈매 복원",
+  "summary": "안경테 두께와 얼굴 정체성을 건드리지 않고 렌즈 표면의 하얗고 푸른 화면 반사광만 정교하게 지워 본래 눈동자와 소프트 채광을 복원하는 프롬프트",
+  "targetModels": ["gpt-image-2", "gemini-3-pro-image"],
+  "template": "업로드한 안경 착용 인물 사진을 편집하세요. 인물의 얼굴 구조, 눈매, 피부 모공, 헤어 웨이브, 셔츠, 그리고 안경테의 모양과 색상은 원본 그대로 고정합니다. 양쪽 안경 렌즈를 가리고 있는 모니터·창문 빛반사만 깨끗하게 제거해 본래의 눈동자를 선명하게 드러내고, 실내 조명은 {{key_light}} 톤으로 정돈하며 렌즈 표면은 {{lens_finish}} 질감으로 마감해 주세요.",
+  "preservationLocks": [
+    "안경테 디자인, 브리지 두께, 귀걸이 위치와 얼굴 골격·피부 결을 절대 바꾸지 않을 것",
+    "반사광 아래 가려진 눈의 크기와 시선 축을 과장하지 않고 자연스러운 홍채 디테일만 복원할 것"
+  ],
+  "variables": [
+    {
+      "key": "key_light",
+      "label": "실내 주광원",
+      "defaultValue": "고르게 확산된 창가 주광색 소프트 자연광",
+      "allowedValues": [
+        "고르게 확산된 창가 주광색 소프트 자연광",
+        "따뜻하고 차분한 서재 디퓨저 키라이트"
+      ]
+    },
+    {
+      "key": "lens_finish",
+      "label": "렌즈 코팅 마감",
+      "defaultValue": "무반사 멀티코팅 투명 광학 렌즈",
+      "allowedValues": [
+        "무반사 멀티코팅 투명 광학 렌즈",
+        "가장자리에만 미세한 자연 캐치라이트가 남은 광학 렌즈"
+      ]
+    }
+  ],
+  "tags": ["portrait", "glasses-fix", "eye-clarity", "identity-lock"],
+  "attribution": {
+    "authorHandle": "@promptshelf",
+    "sourcePlatform": "community",
+    "spdxLicense": "MIT",
+    "licenseNote": "MIT seed recipe authored for PromptShelf"
+  },
+  "referenceMedia": {
+    "baseSampleId": "portrait-glasses-reflection"
+  },
+  "modelRuns": [
+    {
+      "track": "prompt-architect",
+      "modelFamily": "kimi",
+      "modelLabel": "Kimi K2.5",
+      "structuredNotes": [
+        "안경테 형상·브리지 고정과 홍채 과장 금지 잠금이 반사 제거 중 안경 자체가 사라지는 흔한 오류를 차단함",
+        "주광원(key_light)과 렌즈 코팅 마감(lens_finish) 슬롯이 광학 굴절감을 해치지 않고 반사 강도를 제어함",
+        "안경 빛반사 기준 샘플(portrait-glasses-reflection)에서 시선 축 일관성과 피부 질감 보존이 우수함"
+      ],
+      "fairness": {
+        "baseSampleId": "portrait-glasses-reflection",
+        "firstPassConfirmed": true,
+        "noPostEditConfirmed": true,
+        "executionSurface": "web-session",
+        "testedYearMonth": "2026-12"
+      }
+    }
+  ]
+}

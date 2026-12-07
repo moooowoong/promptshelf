@@ -48,7 +48,7 @@ ready_for_build_cycle: true
 - 공급망 보호와 시크릿 탐지를 위해 루트 `package.json`의 `packageManager`로 `pnpm` 버전을 고정하고, `pnpm-workspace.yaml`에 `minimumReleaseAge: 4320`(게시 후 72시간 미경과 패키지 차단 — 알려진 게시 직후 침해 완화용 지연이며 악성 여부를 직접 판별하지는 않음)과 `allowBuilds` 명시 제한을 두며, `.gitleaks.toml` 설정과 `workflows/ci.yml` 내 시크릿 스캔 단계 및 `catalog/` 내 이미지 바이너리 반입 차단 검사를 함께 구성한다.
 
 ### R4. 공개 시드 카탈로그와 발견 기반 전수 검사 스크립트
-- `catalog/entries/` 아래에 자체 작성(`spdxLicense: "MIT"`) 시드 JSON 항목 6건(`natural-skin-retouch.json`, `editorial-cafe-lighting.json`, `studio-profile-headshot.json`, `night-grain-color-fix.json`, `minimal-object-studio.json`, `portrait-retouch-skill.json`)을 수록한다.
+- `catalog/entries/` 아래에 자체 작성(`spdxLicense: "MIT"`) 시드 JSON 항목 11건(프롬프트 10건: `natural-skin-retouch.json`, `editorial-cafe-lighting.json`, `studio-profile-headshot.json`, `night-grain-color-fix.json`, `minimal-object-studio.json`, `golden-hour-rooftop-relight.json`, `glasses-glare-clarity.json`, `rainy-cinema-window-grade.json`, `monochrome-editorial-silver.json`, `ceramic-espresso-editorial.json` + 전용 스킬 1건: `portrait-retouch-skill.json`)을 수록한다.
 - `scripts/validate-catalog.ts`는 대상 디렉터리 경로를 인자로 받는 `validateCatalogDirectory` 함수를 제공해 테스트 격리를 보장하며, 파일 이름 목록을 하드코딩하지 않고 디렉터리 내 `.json` 파일을 실행 시점에 전수 탐색(심볼릭 링크 및 이미지 파일 거부)해 `parseCatalogEntry` 통과 여부, 파일명과 `slug` 일치 여부, 슬러그 중복 여부를 검사한다.
 
 ### R5. 외부 HTTPS 이미지 참조 및 4대 모델 공정 비교 메타데이터 계약 (`@promptshelf/core` · `@promptshelf/cloud-contract`)
@@ -65,7 +65,7 @@ ready_for_build_cycle: true
 - 단건 기여 병합 검증 및 와이어 계약:
   - `@promptshelf/core`에 `applyModelRunToEntry(options: { readonly entry: CatalogEntry; readonly run: ModelBenchmarkRun; readonly onExistingModel?: "replace" | "reject" }): ParseResult<CatalogEntry>`를 추가해 신뢰 가능한 현재 항목에 새 실행본을 반영(기본 `"replace"`, 중복 거절 원할 시 `"reject"`, `referenceMedia` 미선언 시 `baseSampleId` 자동 보강)한 뒤 `parseCatalogEntry` 전체 불변조건(인물보정 `"image-generation"` 금지, `"agent-skill"` 거부, `baseSampleId` 일치, 모델 중복 방지)을 한 번에 검증한다.
   - `@promptshelf/cloud-contract`에 무상태 와이어 요청 계약 `ModelRunSubmissionRequest`(`contractVersion`, `entrySlug: EntrySlug`, `run: ModelBenchmarkRun`, 자기 신고 `rightsConfirmed: true`)와 `parseModelRunSubmissionRequest`를 추가하며, 호스팅 서버와 로컬 수집기는 수신 후 반드시 저장소의 현재 항목을 기준으로 `applyModelRunToEntry`를 거쳐 원자적으로 반영한다.
-- `catalog/entries/`의 프롬프트 시드 5건(`natural-skin-retouch`, `editorial-cafe-lighting`, `studio-profile-headshot`, `night-grain-color-fix`, `minimal-object-studio`)에 표준 기준 샘플 식별자(`referenceMedia.baseSampleId`)와 `kimi` `"prompt-architect"` 검증 기록을 수록한다.
+- `catalog/entries/`의 프롬프트 시드 10건(`natural-skin-retouch`, `editorial-cafe-lighting`, `studio-profile-headshot`, `night-grain-color-fix`, `minimal-object-studio`, `golden-hour-rooftop-relight`, `glasses-glare-clarity`, `rainy-cinema-window-grade`, `monochrome-editorial-silver`, `ceramic-espresso-editorial`) 모두에 고유한 표준 기준 샘플 식별자(`referenceMedia.baseSampleId`)와 `kimi` `"prompt-architect"` 검증 기록을 수록한다.
 
 ## 안 하는 일 (Non-Goals)
 
@@ -77,9 +77,9 @@ ready_for_build_cycle: true
 
 - **V1.** `@promptshelf/core` 단위 테스트가 구별 공용체 파싱, 슬러그·출처 URL·재배포 라이선스 검증, 인물보정 보존 잠금 강제 및 `renderPrompt` 출력 포함 여부, 템플릿 변수 양방향 일치·단일 패스 치환·비허용 값 거부, `toSkillMarkdown`의 YAML frontmatter 특수문자 이스케이프와 출처·보존 조건 출력을 검증해 모두 통과한다.
 - **V2.** `@promptshelf/cloud-contract` 단위 테스트가 스레드·인스타그램 플랫폼별 정확 일치 호스트 허용, 사용자정보·비표준 포트·교차 도메인·프로토콜 위반 차단, 미리보기 작업 상태별 `contractVersion`·UTC 타임스탬프·상호배타 필드 검증, 동기화 배치의 커밋 SHA·`upserts`/`removedSlugs` 중복 차단을 검증해 모두 통과한다.
-- **V3.** 발견 기반 카탈로그 검사(`pnpm validate:catalog`)가 시드 항목 6건을 통과시키고, 격리된 임시 디렉터리를 사용하는 자동화 테스트가 손상된 항목·파일명 불일치·중복 슬러그·비허용 이미지 파일 반입을 모두 실패로 잡아낸다.
+- **V3.** 발견 기반 카탈로그 검사(`pnpm validate:catalog`)가 시드 항목 11건을 통과시키고, 격리된 임시 디렉터리를 사용하는 자동화 테스트가 손상된 항목·파일명 불일치·중복 슬러그·비허용 이미지 파일 반입을 모두 실패로 잡아낸다.
 - **V4.** 루트 전체 검사 4종(`pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`)이 오류 0건으로 통과하고, R3에 명시된 모든 거버넌스·보안 파일(`LICENSE`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `README.md`, `docs/oss-and-cloud-boundary.md`, `pnpm-workspace.yaml`, `.gitleaks.toml`, `.github/SECURITY.md`, `.github/CONTRIBUTING.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/prompt_submission.yml`, `.github/workflows/ci.yml`)과 워크플로우 최소 권한·시크릿 스캔 설정이 테스트로 확인된다.
-- **V5.** `@promptshelf/core` 및 `@promptshelf/cloud-contract` 단위 테스트가 `referenceMedia`·`modelRuns`(1~4건)의 외부 `https://` 자산 URL 정규화 및 `localhost`/루프백 차단, `modelLabel` 비공백 길이 제한, 4대 모델 계열(`chatgpt`·`gemini`·`grok`·`kimi`), 시각 트랙 대 `"prompt-architect"` 구별 공용체 상호배타 필드, 인물보정 `"image-generation"` 차단, 공정성 잠금(`firstPassConfirmed: true`, `noPostEditConfirmed: true`, `testedYearMonth` 형식, 동일 `modelFamily` 중복 차단, `baseSampleId` 교차 일치), `"agent-skill"` 비허용 키 차단, `applyModelRunToEntry` 병합 불변조건 검증, `parseModelRunSubmissionRequest` 검증, 시드 카탈로그 6건 전수 파싱 통과 및 프롬프트 시드 5건의 `referenceMedia.baseSampleId`·`kimi` `"prompt-architect"` 기록 존재를 확인한다.
+- **V5.** `@promptshelf/core` 및 `@promptshelf/cloud-contract` 단위 테스트가 `referenceMedia`·`modelRuns`(1~4건)의 외부 `https://` 자산 URL 정규화 및 `localhost`/루프백 차단, `modelLabel` 비공백 길이 제한, 4대 모델 계열(`chatgpt`·`gemini`·`grok`·`kimi`), 시각 트랙 대 `"prompt-architect"` 구별 공용체 상호배타 필드, 인물보정 `"image-generation"` 차단, 공정성 잠금(`firstPassConfirmed: true`, `noPostEditConfirmed: true`, `testedYearMonth` 형식, 동일 `modelFamily` 중복 차단, `baseSampleId` 교차 일치), `"agent-skill"` 비허용 키 차단, `applyModelRunToEntry` 병합 불변조건 검증, `parseModelRunSubmissionRequest` 검증, 시드 카탈로그 11건 전수 파싱 통과 및 프롬프트 시드 10건의 고유 `referenceMedia.baseSampleId`·`kimi` `"prompt-architect"` 기록 존재를 확인한다.
 
 ## 영향 범위 스캔
 
@@ -105,7 +105,7 @@ ready_for_build_cycle: true
 - GitHub 오픈소스 거버넌스 (실존 확인): `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/prompt_submission.yml`, `.github/workflows/ci.yml`
 - 코어 패키지 (실존 확인, R5 확장 대상): `packages/core/package.json`, `packages/core/tsconfig.json`, `packages/core/src/index.ts`, `packages/core/tests/core.test.ts`
 - 클라우드 계약 패키지 (실존 확인, R5 확장 대상): `packages/cloud-contract/package.json`, `packages/cloud-contract/tsconfig.json`, `packages/cloud-contract/src/index.ts`, `packages/cloud-contract/tests/cloud-contract.test.ts`
-- 시드 카탈로그 및 검사 (실존 확인, R5 갱신 대상): `catalog/entries/natural-skin-retouch.json`, `catalog/entries/editorial-cafe-lighting.json`, `catalog/entries/studio-profile-headshot.json`, `catalog/entries/night-grain-color-fix.json`, `catalog/entries/minimal-object-studio.json`, `catalog/entries/portrait-retouch-skill.json`, `scripts/validate-catalog.ts`, `tests/governance-and-catalog.test.ts`
+- 시드 카탈로그 및 검사: `catalog/entries/natural-skin-retouch.json`(실존), `catalog/entries/editorial-cafe-lighting.json`(실존), `catalog/entries/studio-profile-headshot.json`(실존), `catalog/entries/night-grain-color-fix.json`(실존), `catalog/entries/minimal-object-studio.json`(실존), `catalog/entries/portrait-retouch-skill.json`(실존), `catalog/entries/golden-hour-rooftop-relight.json`(신규), `catalog/entries/glasses-glare-clarity.json`(신규), `catalog/entries/rainy-cinema-window-grade.json`(신규), `catalog/entries/monochrome-editorial-silver.json`(신규), `catalog/entries/ceramic-espresso-editorial.json`(신규), `scripts/validate-catalog.ts`(실존), `tests/governance-and-catalog.test.ts`(실존)
 - 문서 (실존 확인, R5 동기화 대상): `docs/README.md`, `docs/oss-and-cloud-boundary.md`, `docs/backlog/README.md`, `docs/adr/0001-open-core-and-hosted-boundary.md`, `docs/specs/2026-11-30-oss-core-and-hosted-boundary.md`, `docs/specs/2026-11-30-oss-core-and-hosted-boundary.easy.md`
 
 ## 인터페이스 계약 diff
@@ -368,3 +368,6 @@ export function parseCatalogSyncBatch(input: unknown): ParseResult<CatalogSyncBa
     2. V5 단위 테스트 단언 보강 → `applyModelRunToEntry` 기본 `"replace"` 제자리 교체·`referenceMedia` 자동 보강·`baseSampleId` 불일치 거부·4건 허용/5건 거부·`structuredNotes` 13건 거부·`agent-skill` `modelRuns` 거부 단언을 명시적으로 추가하고 `docs/oss-and-cloud-boundary.md`의 소셜 정확 일치 호스트 설명을 복원.
 - **외부 HTTPS 참조 및 4대 모델 공정 비교 확장(R5·V5) 구현 코드 2차 targeted 재리뷰 (`cross-review --by codex`)**
   - 필수 결함 0건, 직접 회귀 0건으로 통과 확인.
+- **시드 카탈로그 11건(프롬프트 10 + 스킬 1) 확장(R4·R5·V3·V5) 병행 독립 리뷰 (`cross-review --both`: Claude + Codex)**
+  - `겹침: 0/1` (원칙 리뷰어 없음)
+  - Claude 및 Codex 양쪽 모두 필수 결함 0건 통과(Claude 선택 의견 1건: 향후 프롬프트 시드 추가 시 `tests/governance-and-catalog.test.ts`의 목록을 디렉터리 스캔 기반으로 전환 가능 — 현재 스펙 충족 확인 후 통과 즉시 종료).

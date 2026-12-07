@@ -1,0 +1,57 @@
+{
+  "kind": "general-prompt",
+  "slug": "ceramic-espresso-editorial",
+  "title": "주방 세라믹 에스프레소 잔 스냅 월넛 정물 화보 전환",
+  "summary": "수제 분청·스톤웨어 에스프레소 잔의 유약 반점과 크레마 형태를 원본 그대로 유지하면서 다크 월넛 테이블과 아침 창살 그림자 화보로 리스테이징하는 프롬프트",
+  "targetModels": ["gpt-image-2", "gemini-3-pro-image"],
+  "template": "업로드한 에스프레소 잔 사진에서 수제 스톤웨어 세라믹 잔의 형태, 유약 반점 무늬, 림 두께, 황금빛 크레마 표면과 촬영 각도는 원본 그대로 유지하고 주변 주방 조리대만 {{table_surface}} 배경으로 교체하세요. 조명은 {{morning_light}} 광원으로 연출하고 잔 위로 피어오르는 은은한 온기 증기와 자연스러운 접지 그림자를 표현해 주세요.",
+  "variables": [
+    {
+      "key": "table_surface",
+      "label": "테이블 및 벽면 소재",
+      "defaultValue": "오일 마감 다크 월넛 원목 테이블과 따뜻한 라임 플라스터 벽면",
+      "allowedValues": [
+        "오일 마감 다크 월넛 원목 테이블과 따뜻한 라임 플라스터 벽면",
+        "무광 현무암 트레이와 차분한 린넨 패브릭 배경"
+      ]
+    },
+    {
+      "key": "morning_light",
+      "label": "아침 채광 연출",
+      "defaultValue": "창살 블라인드 그림자가 사선으로 드리우는 낮은 아침 측면 자연광",
+      "allowedValues": [
+        "창살 블라인드 그림자가 사선으로 드리우는 낮은 아침 측면 자연광",
+        "부드러운 북향 아틀리에 확산 자연광"
+      ]
+    }
+  ],
+  "tags": ["product-shot", "ceramic", "espresso", "editorial"],
+  "attribution": {
+    "authorHandle": "@promptshelf",
+    "sourcePlatform": "community",
+    "spdxLicense": "MIT",
+    "licenseNote": "MIT seed recipe authored for PromptShelf"
+  },
+  "referenceMedia": {
+    "baseSampleId": "object-kitchen-ceramic"
+  },
+  "modelRuns": [
+    {
+      "track": "prompt-architect",
+      "modelFamily": "kimi",
+      "modelLabel": "Kimi K2.5",
+      "structuredNotes": [
+        "세라믹 유약 반점·림 두께·크레마 및 카메라 각도 고정 지시가 정물 리스테이징 시 기물 형태 왜곡을 막음",
+        "테이블 소재(table_surface)와 아침 채광(morning_light) 슬롯이 나무 결과 사선 그림자 물리를 자연스럽게 연결함",
+        "주방 세라믹 잔 기준 샘플(object-kitchen-ceramic)에서 재현 가능한 식음료·공예 에디토리얼 결과를 생성함"
+      ],
+      "fairness": {
+        "baseSampleId": "object-kitchen-ceramic",
+        "firstPassConfirmed": true,
+        "noPostEditConfirmed": true,
+        "executionSurface": "web-session",
+        "testedYearMonth": "2026-12"
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "portrait-retouch",
+  "slug": "monochrome-editorial-silver",
+  "title": "역광 거리 스냅 실버 젤라틴 흑백 매거진 포트레이트",
+  "summary": "역광 플레어로 대비가 뜬 거리 인물 사진에서 주근깨와 모공 결은 그대로 살리고 입체적인 암실 실버 젤라틴 흑백 화보로 변환하는 프롬프트",
+  "targetModels": ["gpt-image-2", "gemini-3-pro-image"],
+  "template": "업로드한 야외 거리 인물 사진을 흑백 에디토리얼 포트레이트로 편집하세요. 인물의 얼굴 골격, 자연스러운 주근깨, 피부 모공, 잔머리, 블랙 울 코트 핏은 원본 그대로 보존합니다. 뿌연 역광 헤이즈와 산만한 원색 간판 색감을 정리해 {{silver_paper}} 흑백 계조로 현상하고, 얼굴 입체감은 {{key_contrast}} 조명 대비로 정교하게 살려 주세요.",
+  "preservationLocks": [
+    "인물의 고유한 얼굴형, 주근깨 위치, 피부 결, 묶은 머리의 잔머리를 절대 지우지 말 것",
+    "디지털 고대비 필터처럼 암부가 떡지지 않도록 코트 울 원단 결과 중간 회색 계조를 유지할 것"
+  ],
+  "variables": [
+    {
+      "key": "silver_paper",
+      "label": "암실 인화지 질감",
+      "defaultValue": "일포드 HP5 실버 젤라틴 파이버 인화지 그레인",
+      "allowedValues": [
+        "일포드 HP5 실버 젤라틴 파이버 인화지 그레인",
+        "코닥 Tri-X 400 클래식 매거진 매트 흑백 계조"
+      ]
+    },
+    {
+      "key": "key_contrast",
+      "label": "입체 조명 대비",
+      "defaultValue": "조각적인 45도 디렉셔널 키라이트와 차분한 석재 배경 정리",
+      "allowedValues": [
+        "조각적인 45도 디렉셔널 키라이트와 차분한 석재 배경 정리",
+        "부드러운 오픈 셰이드 자연광 계조와 낮은 배경 채도 밀도"
+      ]
+    }
+  ],
+  "tags": ["portrait", "monochrome", "silver-gelatin", "editorial"],
+  "attribution": {
+    "authorHandle": "@promptshelf",
+    "sourcePlatform": "community",
+    "spdxLicense": "MIT",
+    "licenseNote": "MIT seed recipe authored for PromptShelf"
+  },
+  "referenceMedia": {
+    "baseSampleId": "portrait-backlit-haze"
+  },
+  "modelRuns": [
+    {
+      "track": "prompt-architect",
+      "modelFamily": "kimi",
+      "modelLabel": "Kimi K2.5",
+      "structuredNotes": [
+        "주근깨·모공·울 코트 질감 보존 잠금이 흑백 변환 시 피부 디테일이 매끈하게 소실되는 현상을 막아 줌",
+        "인화지 질감(silver_paper)과 입체 대비(key_contrast) 2슬롯 구조가 암부 디테일 손실 없이 헤이즈를 정돈함",
+        "역광 거리 기준 샘플(portrait-backlit-haze)에서 산만한 배경 간판 톤 압축과 인물 분리도가 뛰어남"
+      ],
+      "fairness": {
+        "baseSampleId": "portrait-backlit-haze",
+        "firstPassConfirmed": true,
+        "noPostEditConfirmed": true,
+        "executionSurface": "web-session",
+        "testedYearMonth": "2026-12"
+      }
+    }
+  ]
+}
