@@ -131,6 +131,10 @@ function checkStructure(doc: string, text: string, problems: string[]): void {
 }
 
 /**
+ * Exceptions are written inside the doc as an HTML comment of the form
+ * `context-path-ignore: <path> · <reason>` (the separator is U+00B7; the reason must not be
+ * empty; <path> is the exact link target or backtick token to skip).
+ *
  * Checks every listed doc (repo-relative paths) for broken links, wrong backtick paths,
  * malformed ignore directives, and AGENTS.md size/heading/decision-link rules.
  */

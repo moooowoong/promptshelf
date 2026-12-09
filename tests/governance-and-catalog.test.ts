@@ -113,6 +113,14 @@ describe("seed catalog discovery and governance policies", () => {
       "LICENSE",
       "CODE_OF_CONDUCT.md",
       "AGENTS.md",
+      "ARCHITECTURE.md",
+      "packages/core/AGENTS.md",
+      "packages/cloud-contract/AGENTS.md",
+      "catalog/AGENTS.md",
+      "scripts/AGENTS.md",
+      "tests/AGENTS.md",
+      ".husky/pre-commit",
+      ".husky/pre-push",
       "README.md",
       "docs/oss-and-cloud-boundary.md",
       "pnpm-workspace.yaml",
@@ -151,6 +159,11 @@ describe("seed catalog discovery and governance policies", () => {
     expect(activeCiText).not.toMatch(/:\s*write\b/);
     expect(activeCiText).toContain("uses: gitleaks/gitleaks-action@v2");
     expect(activeCiText).toContain("run: pnpm validate:catalog");
+    const ciStepIndex = (command: string): number => activeCiText.indexOf(`run: ${command}`);
+    expect(ciStepIndex("pnpm check:context"), "check:context CI step").toBeGreaterThan(-1);
+    expect(ciStepIndex("pnpm check:context")).toBeLessThan(ciStepIndex("pnpm test"));
+    expect(ciStepIndex("pnpm check:pack"), "check:pack CI step").toBeGreaterThan(-1);
+    expect(ciStepIndex("pnpm check:pack")).toBeGreaterThan(ciStepIndex("pnpm build"));
 
     const activeCodeowners = readFileSync(join(REPO_ROOT, ".github/CODEOWNERS"), "utf8")
       .split("\n")

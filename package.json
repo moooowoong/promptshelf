@@ -18,10 +18,12 @@
     "test": "vitest run",
     "validate:catalog": "node scripts/validate-catalog.ts",
     "check:pack": "node scripts/check-pack.ts",
-    "check:context": "node scripts/check-context-paths.ts"
+    "check:context": "node scripts/check-context-paths.ts",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
+    "husky": "^9.1.7",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.94.0",
     "typescript": "^7.0.2",

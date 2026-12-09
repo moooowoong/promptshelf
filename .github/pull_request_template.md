@@ -21,7 +21,7 @@ Fixes #
 ## Testing
 
 - [ ] Added or updated automated tests that fail without this change (Red → Green verified)
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, and `pnpm validate:catalog` pass locally
+- [ ] Every command in [Checks Before Opening a PR](./CONTRIBUTING.md#checks-before-opening-a-pr) passes locally
 
 ## Risk & Rollback
 
