@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC_DIR = resolve(import.meta.dirname, "..", "src");
+const MAX_SOURCE_LINES = 500;
 const RELATIVE_IMPORT_PATTERN = /\b(?:from|import)\s+["'](\.{1,2}\/[^"']+)["']/g;
 
 function listSourceFiles(directory: string): string[] {
@@ -64,5 +65,13 @@ describe("@promptshelf/core module structure", () => {
     expect(files.length).toBeGreaterThan(0);
     const cycle = findCycle(buildImportGraph(files));
     expect(cycle, `import cycle: ${(cycle ?? []).join(" -> ")}`).toBeUndefined();
+  });
+
+  it("keeps every source file at or under 500 lines", () => {
+    const oversized = listSourceFiles(SRC_DIR)
+      .map((file) => ({ file, lines: readFileSync(file, "utf8").split("\n").length }))
+      .filter(({ lines }) => lines > MAX_SOURCE_LINES)
+      .map(({ file, lines }) => `${file}: ${lines} lines`);
+    expect(oversized).toEqual([]);
   });
 });
