@@ -19,7 +19,7 @@
     "validate:catalog": "node scripts/validate-catalog.ts"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.11",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.94.0",
     "typescript": "^7.0.2",
