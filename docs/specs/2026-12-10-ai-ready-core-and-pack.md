@@ -172,4 +172,28 @@ export function checkContextDocs(repoRoot: string, docs: readonly string[]):
 - 3차 `겹침: 5/8` (두 도구 모두: 500줄 단언과 되돌리기 충돌, 시험 개수와 신규 목록, `--json` 기준 목록, V4 실패 사례 수, 기대 목록 공유 방식)
 
 ## 검증 기록
-(구현 후 작성)
+
+2026-12-10, Node 24.11.0 · pnpm 11.0.4 · TypeScript 7.0.2 · vitest 5.1.2에서 실행했다. TypeScript 7.0.2가 `rewriteRelativeImportExtensions`를 지원해 구현을 멈추지 않았다.
+
+- **V1 (코어 분할)**:
+  - 내보내기 이름: 분할 전후 같다. `packages/core/tests/export-surface.test.ts`가 아홉 이름(`applyModelRunToEntry`, `parseCatalogEntry`, `parseEntrySlug`, `parseModelBenchmarkRun`, `parseYearMonthStamp`, `renderPrompt`, `toSkillMarkdown`, `validatePlatformPostUrl`, `validateSafeHttpsUrl`)을 고정하고 통과한다.
+  - 공개 타입: 분할 전 `index.ts`의 `export type`·`export interface` 열네 이름을 뽑아 분할 후 `index.ts`의 `export type { … } from "./types.ts"` 목록과 정렬 비교해 같았다(늘어난 타입 없음). `public-types.ts`가 같은 열네 이름을 `pnpm typecheck`에서 확인한다.
+  - 시험 목록: 분할 전 `pnpm exec vitest list packages/core --json`(`core.test.ts` 여섯 시험 + 새 시험)과 분할 후 목록에서 새 `export-surface`·`module-structure` 시험을 뺀 `describe > it` 이름을 정렬해 비교하니 여섯 개가 모두 같았다. 분할 후 전체 목록은 아홉 개(여섯 + 내보내기 1 + 구조 2)다.
+  - 줄 수와 순환: `module-structure.test.ts`가 순환 import 없음과 500줄 이하를 확인하고 통과한다(순환 검사는 임시 순환을 넣어 실패함을 확인한 뒤 되돌렸다). 분할 후 줄 수는 아래와 같다.
+
+| 파일 | 줄 수 | 파일 | 줄 수 |
+| --- | --- | --- | --- |
+| `types.ts` | 114 | `prompt-render.ts` | 64 |
+| `internal/guards.ts` | 26 | `skill-markdown.ts` | 91 |
+| `internal/text-fields.ts` | 93 | `apply-model-run.ts` | 50 |
+| `url-validation.ts` | 116 | `catalog-entry.ts` | 244 |
+| `identifiers.ts` | 27 | `benchmark.ts` | 253 |
+| `attribution.ts` | 98 | `template-variables.ts` | 99 |
+| `index.ts` | 23 | | |
+
+- **V2 (전체 검사)**: `pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:context && pnpm test && pnpm build && pnpm validate:catalog && pnpm check:pack`가 종료 코드 0이다. `check:context`는 문서 9개 통과, `test`는 12개 파일·33개 시험 통과, `validate:catalog`는 항목 11개 통과다. `pnpm install --frozen-lockfile`도 통과한다. `husky`(9.1.7)만 devDependency로 더했고 `pnpm-workspace.yaml`은 바꾸지 않았다.
+- **V3 (묶음 검사)**: `tests/check-pack.test.ts`가 허용 목록 통과, `src/`·`tests/`·`tsconfig`·`tsbuildinfo` 포함 실패(목록 출력), `exports` 대상 누락 실패, `exports` 없음 실패, `workspace:` 잔재 실패와 core 의존 버전 읽기를 확인한다. 실제 `pnpm check:pack`은 core 묶음 54개 파일, cloud-contract 묶음 6개 파일이 허용 목록 안이며 `@promptshelf/cloud-contract` 묶음이 `@promptshelf/core`를 `"0.1.0"`으로 적는다고 출력하고, `dist/index.js`의 내보내기 이름이 기대 목록과 같다고 확인한다. `packages/core/package.json`의 `files`에 `src`를 임시로 더하면 `src/` 파일 열세 개를 나열하며 종료 코드 1로 실패함을 확인한 뒤 되돌렸다.
+- **V4 (안내 경로 검사)**: `tests/check-context-paths.test.ts`가 임시 폴더 픽스처로 통과(링크·백틱 경로·glob·`#` 링크·코드 블록)와 일곱 실패(틀린 링크, 틀린 백틱 경로와 일치 없는 glob, 사유 없는 예외, 80줄 초과(루트·모듈), 제목 누락, 모듈의 결정 기록 링크 누락, 루트의 결정 기록 링크 누락)에 더해 10줄 미만 모듈 안내 실패를 확인한다. 실제 저장소의 `pnpm check:context`는 통과한다.
+- **V5 (훅)**: `sh .husky/pre-commit && sh .husky/pre-push`가 종료 코드 0이다. `catalog/AGENTS.md`의 링크 하나를 틀리게 바꾸자 `sh .husky/pre-push`가 `broken link "entriez"`를 출력하고 종료 코드 1로 끝났고, 되돌린 뒤 다시 0이다. `tests/governance-and-catalog.test.ts`가 다섯 모듈 `AGENTS.md`·`ARCHITECTURE.md`·훅 두 파일의 존재와 CI의 `check:context`(test 앞)·`check:pack`(build 뒤) 단계를 확인한다.
+- **관찰**: `rewriteRelativeImportExtensions`는 `dist/*.js`의 상대 import를 `.js`로 바꾸지만 `dist/*.d.ts`의 상대 import는 `./x.ts`로 남는다. 묶음 파일만 가진 임시 소비 프로젝트(`module: NodeNext`, `skipLibCheck` 꺼짐)에서 타입이 정상 해석되고 오류가 없었다.
+- **V6 (재채점)**: 이 구현 뒤 부모가 루브릭 v2.1 첫 실행 결과를 이 절에 따로 기록한다.
