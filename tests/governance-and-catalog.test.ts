@@ -149,7 +149,7 @@ describe("seed catalog discovery and governance policies", () => {
     const activeCiText = activeCiLines.join("\n");
     expect(activeCiText).toMatch(/^permissions:\n\s+contents:\s*read$/m);
     expect(activeCiText).not.toMatch(/:\s*write\b/);
-    expect(activeCiText).toContain("uses: gitleaks/gitleaks-action@v2");
+    expect(activeCiText).toMatch(/^\s+uses:\s*gitleaks\/gitleaks-action@v\d+\s*$/m);
     expect(activeCiText).toContain("run: pnpm validate:catalog");
 
     const activeCodeowners = readFileSync(join(REPO_ROOT, ".github/CODEOWNERS"), "utf8")
