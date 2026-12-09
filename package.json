@@ -16,7 +16,8 @@
     "format": "oxfmt packages scripts tests catalog",
     "format:check": "oxfmt --check packages scripts tests catalog",
     "test": "vitest run",
-    "validate:catalog": "node scripts/validate-catalog.ts"
+    "validate:catalog": "node scripts/validate-catalog.ts",
+    "check:pack": "node scripts/check-pack.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
