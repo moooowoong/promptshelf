@@ -13,6 +13,13 @@ import type {
   TemplateVariable,
   YearMonthStamp,
 } from "./types.ts";
+import { ensureAllowedKeys, getOwn, isPlainRecord } from "./internal/guards.ts";
+import {
+  parseMultilineString,
+  parseNonEmptyStringTuple,
+  parseSingleLineString,
+  parseStringList,
+} from "./internal/text-fields.ts";
 
 export type {
   BenchmarkFairnessLock,
@@ -66,32 +73,6 @@ function isForbiddenLocalOrLoopbackHost(rawHostname: string): boolean {
   return false;
 }
 
-function hasForbiddenMultilineChars(text: string): boolean {
-  for (let i = 0; i < text.length; i += 1) {
-    const code = text.charCodeAt(i);
-    const isAllowedWhitespace = code === 0x09 || code === 0x0a || code === 0x0d;
-    if (
-      (!isAllowedWhitespace && code <= 0x1f) ||
-      (code >= 0x7f && code <= 0x9f) ||
-      code === 0x2028 ||
-      code === 0x2029
-    ) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function hasForbiddenSingleLineChars(text: string): boolean {
-  for (let i = 0; i < text.length; i += 1) {
-    const code = text.charCodeAt(i);
-    if (code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029) {
-      return true;
-    }
-  }
-  return false;
-}
-
 function hasForbiddenUrlChars(text: string): boolean {
   for (let i = 0; i < text.length; i += 1) {
     const code = text.charCodeAt(i);
@@ -106,97 +87,6 @@ const PLATFORM_HOSTS: Readonly<Record<SocialPlatform, ReadonlySet<string>>> = {
   threads: new Set(["threads.net", "www.threads.net", "threads.com", "www.threads.com"]),
   instagram: new Set(["instagram.com", "www.instagram.com"]),
 };
-
-function isPlainRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return false;
-  }
-  const proto: unknown = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-}
-
-function getOwn(record: Readonly<Record<string, unknown>>, key: string): unknown {
-  return Object.hasOwn(record, key) ? record[key] : undefined;
-}
-
-function ensureAllowedKeys(
-  record: Readonly<Record<string, unknown>>,
-  allowed: ReadonlySet<string>,
-  scope: string,
-): ParseResult<true> {
-  for (const key of Object.keys(record)) {
-    if (!allowed.has(key)) {
-      return { ok: false, error: `${scope} contains unexpected field "${key}"` };
-    }
-  }
-  return { ok: true, value: true };
-}
-
-function parseSingleLineString(
-  value: unknown,
-  fieldName: string,
-  maxLength = 500,
-): ParseResult<string> {
-  if (typeof value !== "string") {
-    return { ok: false, error: `${fieldName} must be a string` };
-  }
-  if (hasForbiddenSingleLineChars(value)) {
-    return { ok: false, error: `${fieldName} must not contain control characters or newlines` };
-  }
-  const trimmed = value.trim();
-  if (trimmed.length === 0 || trimmed.length > maxLength) {
-    return { ok: false, error: `${fieldName} must be 1..${maxLength} non-empty characters` };
-  }
-  return { ok: true, value: trimmed };
-}
-
-function parseMultilineString(
-  value: unknown,
-  fieldName: string,
-  maxLength = 16_000,
-): ParseResult<string> {
-  if (typeof value !== "string") {
-    return { ok: false, error: `${fieldName} must be a string` };
-  }
-  if (hasForbiddenMultilineChars(value)) {
-    return { ok: false, error: `${fieldName} must not contain raw control characters` };
-  }
-  const trimmed = value.trim();
-  if (trimmed.length === 0 || trimmed.length > maxLength) {
-    return { ok: false, error: `${fieldName} must be 1..${maxLength} non-empty characters` };
-  }
-  return { ok: true, value: trimmed };
-}
-
-function parseStringList(value: unknown, fieldName: string): ParseResult<readonly string[]> {
-  if (!Array.isArray(value) || value.length > 64) {
-    return { ok: false, error: `${fieldName} must be an array (<= 64 items)` };
-  }
-  const result: string[] = [];
-  for (const item of value) {
-    const parsed = parseSingleLineString(item, fieldName);
-    if (!parsed.ok) {
-      return parsed;
-    }
-    result.push(parsed.value);
-  }
-  return { ok: true, value: result };
-}
-
-function parseNonEmptyStringTuple(
-  value: unknown,
-  fieldName: string,
-): ParseResult<readonly [string, ...string[]]> {
-  const list = parseStringList(value, fieldName);
-  if (!list.ok) {
-    return list;
-  }
-  const [first, ...rest] = list.value;
-  if (first === undefined) {
-    return { ok: false, error: `${fieldName} must contain at least one item` };
-  }
-  return { ok: true, value: [first, ...rest] };
-}
 
 export function validateSafeHttpsUrl(options: {
   readonly rawUrl: unknown;
