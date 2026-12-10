@@ -69,7 +69,10 @@ describe("@promptshelf/core module structure", () => {
 
   it("keeps every source file at or under 500 lines", () => {
     const oversized = listSourceFiles(SRC_DIR)
-      .map((file) => ({ file, lines: readFileSync(file, "utf8").split("\n").length }))
+      .map((file) => {
+        const text = readFileSync(file, "utf8");
+        return { file, lines: text.split("\n").length - (text.endsWith("\n") ? 1 : 0) };
+      })
       .filter(({ lines }) => lines > MAX_SOURCE_LINES)
       .map(({ file, lines }) => `${file}: ${lines} lines`);
     expect(oversized).toEqual([]);

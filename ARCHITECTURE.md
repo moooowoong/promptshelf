@@ -70,7 +70,4 @@ flowchart TD
 
 ## 검증 경로
 
-- 코드·카탈로그: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm validate:catalog`
-- 안내 문서 경로: `pnpm check:context`
-- 묶음 내용: `pnpm check:pack`
-- 전체 목록과 순서는 [기여 안내](.github/CONTRIBUTING.md#checks-before-opening-a-pr)에 있고, 이 구조를 고른 이유는 [ADR 0002](docs/adr/0002-agent-ready-layout.md)에 있다.
+검증 명령 목록과 순서는 [기여 안내](.github/CONTRIBUTING.md#checks-before-opening-a-pr)에만 둔다. 이 구조를 고른 이유는 [ADR 0002](docs/adr/0002-agent-ready-layout.md)에 있다.
