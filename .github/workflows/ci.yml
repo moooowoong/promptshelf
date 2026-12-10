@@ -44,11 +44,17 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
+      - name: Check guidance docs
+        run: pnpm check:context
+
       - name: Run tests
         run: pnpm test
 
       - name: Build packages
         run: pnpm build
+
+      - name: Check packed package contents
+        run: pnpm check:pack
 
       - name: Validate seed catalog and block image binaries
         run: pnpm validate:catalog

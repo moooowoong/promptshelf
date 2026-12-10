@@ -29,10 +29,15 @@ Run the full verification suite locally before opening a pull request:
 ```bash
 pnpm typecheck
 pnpm lint
+pnpm format:check
+pnpm check:context
 pnpm test
 pnpm build
 pnpm validate:catalog
+pnpm check:pack
 ```
+
+`pnpm install` also installs Git hooks through [husky](https://typicode.github.io/husky/): `pre-commit` runs `pnpm format:check && pnpm lint`, and `pre-push` runs `pnpm check:context && pnpm test`.
 
 Every behavior change or bug fix must follow Test-First (Red → Green → Refactor): add a test that fails without your change first, then implement the minimal fix.
 

@@ -7,8 +7,9 @@
 **PromptShelf**는 스레드·인스타그램의 인물보정 프롬프트, 범용 프롬프트, 에이전트용 `SKILL.md` 지침을 검증·조립·변환하는 MIT 오픈소스 코어 저장소다.
 
 - 문서 허브: [`docs/README.md`](docs/README.md)
+- 구조 그림과 데이터 흐름: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - 공개·비공개 경계: [`docs/oss-and-cloud-boundary.md`](docs/oss-and-cloud-boundary.md)
-- 아키텍처 결정 기록: [`docs/adr/0001-open-core-and-hosted-boundary.md`](docs/adr/0001-open-core-and-hosted-boundary.md)
+- 아키텍처 결정 기록: [ADR 0001](docs/adr/0001-open-core-and-hosted-boundary.md), [ADR 0002](docs/adr/0002-agent-ready-layout.md)
 - 기준 명세: [`docs/specs/2026-11-30-oss-core-and-hosted-boundary.md`](docs/specs/2026-11-30-oss-core-and-hosted-boundary.md)
 
 ## 2. 절대 불변조건 (Hard Invariants)
@@ -27,36 +28,18 @@
 5. **공급망 보호 유지**:
    - `pnpm-workspace.yaml`의 `minimumReleaseAge: 4320`과 `allowBuilds` 명시 제한을 임의로 완화하지 않는다.
 
-## 3. 저장소 구조
+## 3. 모듈 안내
 
-```text
-promptshelf/
-├── AGENTS.md
-├── README.md
-├── LICENSE                          # MIT License
-├── CODE_OF_CONDUCT.md
-├── pnpm-workspace.yaml              # minimumReleaseAge: 4320, allowBuilds 제한
-├── .gitleaks.toml                   # 시크릿 탐지 설정
-├── .github/                         # SECURITY, CONTRIBUTING, PR/이슈 템플릿, CI
-├── packages/
-│   ├── core/                        # @promptshelf/core (도메인 파서, 변수 치환, SKILL.md 변환)
-│   └── cloud-contract/              # @promptshelf/cloud-contract (호스팅 웹서비스 와이어 계약)
-├── catalog/
-│   └── entries/                     # 출처 검증된 공개 시드 프롬프트·skill JSON
-├── scripts/
-│   └── validate-catalog.ts          # 발견 기반 카탈로그 전수 검사 스크립트
-├── tests/                           # 통합·카탈로그 검증 테스트
-└── docs/                            # 경계 문서, ADR, 명세 쌍(.md / .easy.md), backlog
-```
+작업할 폴더의 `AGENTS.md`를 먼저 읽는다. 폴더 안내 파일은 맡은 일, 흔한 수정, 숨은 규칙, 의존 관계를 담는다.
+
+| 폴더 | 안내 |
+| --- | --- |
+| `packages/core/` | [`packages/core/AGENTS.md`](packages/core/AGENTS.md) |
+| `packages/cloud-contract/` | [`packages/cloud-contract/AGENTS.md`](packages/cloud-contract/AGENTS.md) |
+| `catalog/` | [`catalog/AGENTS.md`](catalog/AGENTS.md) |
+| `scripts/` | [`scripts/AGENTS.md`](scripts/AGENTS.md) |
+| `tests/` | [`tests/AGENTS.md`](tests/AGENTS.md) |
 
 ## 4. 필수 검증 명령
 
-변경 완료 전 아래 다섯 명령을 모두 실행해 오류 0건을 확인한다.
-
-```bash
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm build
-pnpm validate:catalog
-```
+변경 완료 전 [기여 안내의 검증 명령](.github/CONTRIBUTING.md#checks-before-opening-a-pr)을 모두 실행해 오류 0건을 확인한다. 안내 문서의 경로를 바꾸면 `pnpm check:context`로 확인한다.

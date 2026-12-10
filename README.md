@@ -33,15 +33,13 @@ Node.js 24 이상과 `pnpm` 11 이상이 필요합니다.
 
 ```bash
 pnpm install
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm build
-pnpm validate:catalog
 ```
+
+변경 후 실행할 검증 명령 목록은 [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md#checks-before-opening-a-pr)에 있습니다.
 
 ## 문서 안내
 
 - 문서 허브: [`docs/README.md`](docs/README.md)
+- 구조 그림: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - 기여 가이드: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md)
 - 행동 강령: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)

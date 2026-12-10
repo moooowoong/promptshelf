@@ -16,10 +16,14 @@
     "format": "oxfmt packages scripts tests catalog",
     "format:check": "oxfmt --check packages scripts tests catalog",
     "test": "vitest run",
-    "validate:catalog": "node scripts/validate-catalog.ts"
+    "validate:catalog": "node scripts/validate-catalog.ts",
+    "check:pack": "node scripts/check-pack.ts",
+    "check:context": "node scripts/check-context-paths.ts",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
+    "husky": "^9.1.7",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "typescript": "^7.0.2",
