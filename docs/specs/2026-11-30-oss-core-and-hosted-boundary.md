@@ -44,8 +44,8 @@ ready_for_build_cycle: true
 
 ### R3. 최신 오픈소스 정책·공급망 보호·에이전트 기여 거버넌스 구성
 - 루트 `LICENSE`(코드 및 자체 시드 MIT), `CODE_OF_CONDUCT.md`, `AGENTS.md`, `README.md`, `docs/oss-and-cloud-boundary.md`를 통해 공개 오픈소스 범위, 비공개 호스팅 웹서비스 제외 범위, 비공개 서버의 인증·SSRF·미디어 접근 통제 책임을 명문화한다.
-- `.github/` 아래에 비공개 보안 제보 및 권리 침해 삭제 요청 안내(`SECURITY.md`), 기여 절차(`CONTRIBUTING.md`), 코드 소유자 필수 리뷰(`CODEOWNERS` — `/catalog/` 및 `/packages/cloud-contract/` 포함), 의존성 자동 갱신(`dependabot.yml`, `cooldown` 3일), 이슈 폼(`ISSUE_TEMPLATE/config.yml`, `bug_report.yml`, `prompt_submission.yml`), PR 템플릿(`pull_request_template.md`: 쉬운 요약, 합성·동의 완료 예시만 허용하고 실존 인물 비동의 사진 PR 첨부를 금지하는 시각 증거 안내, 위험·롤백, 생성 모델 사용 공개 `AI Disclosure`, 원작자 출처·`MIT`/`CC0-1.0` 재배포 권리 확인), 최소 권한(`permissions: contents: read`) GitHub Actions 워크플로우(`workflows/ci.yml`)를 갖춘다.
-- 공급망 보호와 시크릿 탐지를 위해 루트 `package.json`의 `packageManager`로 `pnpm` 버전을 고정하고, `pnpm-workspace.yaml`에 `minimumReleaseAge: 4320`(게시 후 72시간 미경과 패키지 차단 — 알려진 게시 직후 침해 완화용 지연이며 악성 여부를 직접 판별하지는 않음)과 `allowBuilds` 명시 제한을 두며, `.gitleaks.toml` 설정과 `workflows/ci.yml` 내 시크릿 스캔 단계 및 `catalog/` 내 이미지 바이너리 반입 차단 검사를 함께 구성한다.
+- `.github/` 아래에 비공개 보안 제보 및 권리 침해 삭제 요청 안내(`SECURITY.md`), 기여 절차(`CONTRIBUTING.md`), 코드 소유자 필수 리뷰(`CODEOWNERS` — `/catalog/` 및 `/packages/cloud-contract/` 포함), 의존성 자동 갱신(`dependabot.yml`, `cooldown` 3일), 이슈 폼(`ISSUE_TEMPLATE/config.yml`, `bug_report.yml`, `prompt_submission.yml`), PR 템플릿(`pull_request_template.md`: 쉬운 요약, 합성·동의 완료 예시만 허용하고 실존 인물 비동의 사진 PR 첨부를 금지하는 시각 증거 안내, 위험·롤백, 생성 모델 사용 공개 `AI Disclosure`, 원작자 출처·`MIT`/`CC0-1.0` 재배포 권리 확인)을 갖춘다.
+- 공급망 보호를 위해 루트 `package.json`의 `packageManager`로 `pnpm` 버전을 고정하고, `pnpm-workspace.yaml`에 `minimumReleaseAge: 4320`(게시 후 72시간 미경과 패키지 차단 — 알려진 게시 직후 침해 완화용 지연이며 악성 여부를 직접 판별하지는 않음)과 `allowBuilds` 명시 제한을 둔다. `catalog/`에는 이미지 바이너리 반입 차단 검사를 유지한다. 시크릿은 [로컬 검사 명세](2026-12-21-local-checks-without-github-ci.md)에 따라 기존 `.gitleaks.toml` 설정으로 검사한다.
 
 ### R4. 공개 시드 카탈로그와 발견 기반 전수 검사 스크립트
 - `catalog/entries/` 아래에 자체 작성(`spdxLicense: "MIT"`) 시드 JSON 항목 11건(프롬프트 10건: `natural-skin-retouch.json`, `editorial-cafe-lighting.json`, `studio-profile-headshot.json`, `night-grain-color-fix.json`, `minimal-object-studio.json`, `golden-hour-rooftop-relight.json`, `glasses-glare-clarity.json`, `rainy-cinema-window-grade.json`, `monochrome-editorial-silver.json`, `ceramic-espresso-editorial.json` + 전용 스킬 1건: `portrait-retouch-skill.json`)을 수록한다.
@@ -78,14 +78,14 @@ ready_for_build_cycle: true
 - **V1.** `@promptshelf/core` 단위 테스트가 구별 공용체 파싱, 슬러그·출처 URL·재배포 라이선스 검증, 인물보정 보존 잠금 강제 및 `renderPrompt` 출력 포함 여부, 템플릿 변수 양방향 일치·단일 패스 치환·비허용 값 거부, `toSkillMarkdown`의 YAML frontmatter 특수문자 이스케이프와 출처·보존 조건 출력을 검증해 모두 통과한다.
 - **V2.** `@promptshelf/cloud-contract` 단위 테스트가 스레드·인스타그램 플랫폼별 정확 일치 호스트 허용, 사용자정보·비표준 포트·교차 도메인·프로토콜 위반 차단, 미리보기 작업 상태별 `contractVersion`·UTC 타임스탬프·상호배타 필드 검증, 동기화 배치의 커밋 SHA·`upserts`/`removedSlugs` 중복 차단을 검증해 모두 통과한다.
 - **V3.** 발견 기반 카탈로그 검사(`pnpm validate:catalog`)가 시드 항목 11건을 통과시키고, 격리된 임시 디렉터리를 사용하는 자동화 테스트가 손상된 항목·파일명 불일치·중복 슬러그·비허용 이미지 파일 반입을 모두 실패로 잡아낸다.
-- **V4.** 루트 전체 검사 4종(`pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`)이 오류 0건으로 통과하고, R3에 명시된 모든 거버넌스·보안 파일(`LICENSE`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `README.md`, `docs/oss-and-cloud-boundary.md`, `pnpm-workspace.yaml`, `.gitleaks.toml`, `.github/SECURITY.md`, `.github/CONTRIBUTING.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/prompt_submission.yml`, `.github/workflows/ci.yml`)과 워크플로우 최소 권한·시크릿 스캔 설정이 테스트로 확인된다.
+- **V4.** [로컬 검사 명세](2026-12-21-local-checks-without-github-ci.md)의 전체 검사와 시크릿 검사가 오류 없이 통과하고, 기존 거버넌스·보안 파일과 공급망 설정·코드 소유 경로를 거버넌스 테스트로 확인한다.
 - **V5.** `@promptshelf/core` 및 `@promptshelf/cloud-contract` 단위 테스트가 `referenceMedia`·`modelRuns`(1~4건)의 외부 `https://` 자산 URL 정규화 및 `localhost`/루프백 차단, `modelLabel` 비공백 길이 제한, 4대 모델 계열(`chatgpt`·`gemini`·`grok`·`kimi`), 시각 트랙 대 `"prompt-architect"` 구별 공용체 상호배타 필드, 인물보정 `"image-generation"` 차단, 공정성 잠금(`firstPassConfirmed: true`, `noPostEditConfirmed: true`, `testedYearMonth` 형식, 동일 `modelFamily` 중복 차단, `baseSampleId` 교차 일치), `"agent-skill"` 비허용 키 차단, `applyModelRunToEntry` 병합 불변조건 검증, `parseModelRunSubmissionRequest` 검증, 시드 카탈로그 11건 전수 파싱 통과 및 프롬프트 시드 10건의 고유 `referenceMedia.baseSampleId`·`kimi` `"prompt-architect"` 기록 존재를 확인한다.
 
 ## 영향 범위 스캔
 
 - **저장소 경계**: 신규 개인 오픈소스 저장소 루트 전체(`packages/core`, `packages/cloud-contract`, `catalog`, `scripts`, `tests`, `docs`, `.github`).
 - **외부 시스템 영향**: 없음(원격 GitHub 게시, 외부 API 호출, 공유 인프라 변경 없음).
-- **데이터·보안 경계**: 외부 JSON 입력은 모두 `unknown`에서 시작해 경계 파서를 통과해야 도메인 타입으로 승격되며, 추적 전 로컬 시크릿 파일은 `.gitignore`, 커밋·PR 시크릿 패턴은 `.gitleaks.toml` + CI 스캔, 실존 인물 사진·비허락 저작물은 카탈로그 검사기와 `CODEOWNERS` 리뷰로 방어한다.
+- **데이터·보안 경계**: 외부 JSON 입력은 모두 `unknown`에서 시작해 경계 파서를 통과해야 도메인 타입으로 승격되며, 추적 전 로컬 시크릿 파일은 `.gitignore`, 커밋 예정 변경과 브랜치 이력의 시크릿 패턴은 `.gitleaks.toml`을 사용하는 로컬 검사, 실존 인물 사진·비허락 저작물은 카탈로그 검사기와 `CODEOWNERS` 리뷰로 방어한다.
 
 ## 축 매트릭스
 
@@ -93,13 +93,13 @@ ready_for_build_cycle: true
 | --- | --- | --- | --- |
 | 도메인 무결성 | `packages/core` | 인물보정 `preservationLocks` 필수 및 렌더 출력 포함, 변수 양방향 일치·단일 패스 치환, 안전한 YAML 직렬화 | `packages/core/tests/core.test.ts` |
 | 공개·비공개 경계 | `packages/cloud-contract`, `docs/oss-and-cloud-boundary.md` | 클라이언트 계정 ID 미수신, 플랫폼별 정확 일치 호스트 검사, 삭제 포함 동기화 배치, 서버 측 인증·SSRF 책임 분리 | `packages/cloud-contract/tests/cloud-contract.test.ts` |
-| 공급망·거버넌스 | `pnpm-workspace.yaml`, `.gitleaks.toml`, `.github/**` | `packageManager` 고정, `minimumReleaseAge: 4320`, `allowBuilds` 명시, CI 최소 권한 및 시크릿 스캔, `/catalog/` 소유자 리뷰 | `tests/governance-and-catalog.test.ts`, `pnpm install` |
+| 공급망·거버넌스 | `pnpm-workspace.yaml`, `.gitleaks.toml`, `.github/**` | `packageManager` 고정, `minimumReleaseAge: 4320`, `allowBuilds` 명시, 로컬 시크릿 검사, `/catalog/` 소유자 리뷰 | `tests/governance-and-catalog.test.ts`, [기여 안내](../../.github/CONTRIBUTING.md#checks-before-opening-a-pr) |
 | 카탈로그 발견성 | `catalog/entries/*.json`, `scripts/validate-catalog.ts` | 하드코딩 없이 디렉터리 스캔으로 양식·파일명 일치·중복 슬러그·비허용 파일 즉시 탐지 | `tests/governance-and-catalog.test.ts`, `pnpm validate:catalog` |
 | 외부 참조 & 공정 비교 | `packages/core`, `packages/cloud-contract`, `catalog/entries/*.json` | 무사진 Git 유지 속 외부 `https://` 참조 허용, 4대 모델 중복 금지, `baseSampleId` 교차 일치 및 1차 무보정 플래그 강제 | `packages/core/tests/core.test.ts`, `packages/cloud-contract/tests/cloud-contract.test.ts` |
 
 ## 파일 실존 확인
 
-아래 대상 경로의 실존을 확인했다.
+초기 명세 작성 시 아래 경로의 실존을 확인했다. 현재 검사 경로는 [로컬 검사 명세](2026-12-21-local-checks-without-github-ci.md)를 따른다.
 
 - 루트 설정 및 정책 (실존 확인): `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `tsconfig.check.json`, `vitest.config.ts`, `.oxlintrc.json`, `.oxfmtrc.json`, `.gitleaks.toml`, `.gitignore`, `.gitattributes`, `LICENSE`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `README.md`
 - GitHub 오픈소스 거버넌스 (실존 확인): `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/prompt_submission.yml`, `.github/workflows/ci.yml`

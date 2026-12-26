@@ -29,13 +29,13 @@
 
 ## 빠른 시작
 
-Node.js 24 이상과 `pnpm` 11 이상이 필요합니다.
+Node.js 24 이상과 `package.json`에서 지정한 `pnpm` 버전이 필요합니다. 기여용 체크아웃에서 의존성을 설치하거나 변경을 보내기 전에는 [로컬 검사와 비밀값 검사 절차](.github/CONTRIBUTING.md#local-setup)를 따르세요.
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 ```
 
-변경 후 실행할 검증 명령 목록은 [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md#checks-before-opening-a-pr)에 있습니다.
+변경 후 실행할 검증 명령 목록은 [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md#checks-before-opening-a-pr)에 있습니다. 유지보수자는 로컬 검사 결과와 독립 리뷰를 확인합니다.
 
 ## 문서 안내
 

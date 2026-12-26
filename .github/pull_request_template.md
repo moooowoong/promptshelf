@@ -21,7 +21,9 @@ Fixes #
 ## Testing
 
 - [ ] Added or updated automated tests that fail without this change (Red → Green verified)
-- [ ] Every command in [Checks Before Opening a PR](./CONTRIBUTING.md#checks-before-opening-a-pr) passes locally
+- [ ] The eight [local checks](https://github.com/moooowoong/promptshelf/blob/main/.github/CONTRIBUTING.md#checks-before-opening-a-pr), staged secret scan, and branch history scan passed for these changes
+
+Checked commit and local check results (do not attach raw secret scan output):
 
 ## Risk & Rollback
 

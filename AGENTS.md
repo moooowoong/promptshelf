@@ -42,4 +42,4 @@
 
 ## 4. 필수 검증 명령
 
-변경 완료 전 [기여 안내의 검증 명령](.github/CONTRIBUTING.md#checks-before-opening-a-pr)을 모두 실행해 오류 0건을 확인한다. 안내 문서의 경로를 바꾸면 `pnpm check:context`로 확인한다.
+변경 완료 전 [기여 안내의 로컬 절차](.github/CONTRIBUTING.md#checks-before-opening-a-pr)에 따라 전체 검사와 비밀값 검사를 실행한다. 반영할 변경에 대한 독립 리뷰에서 필수 지적을 해소한다. 안내 문서의 경로를 바꾸면 `pnpm check:context`로 확인한다.

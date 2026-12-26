@@ -10,7 +10,7 @@ Only you and the maintainers can see the report.
 
 Please include:
 
-- The affected package or component (`@promptshelf/core`, `@promptshelf/cloud-contract`, `catalog/`, `scripts/`, or GitHub Actions workflows)
+- The affected package or component (`@promptshelf/core`, `@promptshelf/cloud-contract`, `catalog/`, or repository checks)
 - Exact commit SHA or version and Node.js / OS version
 - Minimal reproduction steps or proof-of-concept payload
 - Impact assessment: what boundary is crossed and what preconditions an attacker requires
@@ -28,6 +28,8 @@ PromptShelf parses untrusted community prompt templates, compiles `SKILL.md` age
 - Path traversal, symlink escape, or arbitrary file access in catalog discovery and validation scripts
 - Schema validation bypasses in `@promptshelf/cloud-contract` allowing malformed hostnames, userinfo spoofing, or cross-state field pollution
 - Supply-chain vulnerabilities or secret exposure in repository automation
+
+Run the [local secret scans](./CONTRIBUTING.md#scan-staged-changes) before committing or pushing changes. Use the private reporting channel for security issues; never paste secret values into public reports.
 
 Out of scope: vulnerabilities in third-party model providers, user-operated agent CLIs, or the separately hosted `promptshelf-cloud` web infrastructure (such as server-side redirect SSRF or session auth) unless caused by a flaw in `@promptshelf/cloud-contract` or `@promptshelf/core`.
 

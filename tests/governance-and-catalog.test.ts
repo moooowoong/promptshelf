@@ -108,7 +108,7 @@ describe("seed catalog discovery and governance policies", () => {
     }
   });
 
-  it("verifies active (uncommented) governance, packageManager pinning, CODEOWNERS paths, and read-only CI permissions", () => {
+  it("verifies required governance files, pnpm pinning, supply-chain policy, and CODEOWNERS paths", () => {
     const requiredPaths = [
       "LICENSE",
       "CODE_OF_CONDUCT.md",
@@ -133,7 +133,6 @@ describe("seed catalog discovery and governance policies", () => {
       ".github/ISSUE_TEMPLATE/config.yml",
       ".github/ISSUE_TEMPLATE/bug_report.yml",
       ".github/ISSUE_TEMPLATE/prompt_submission.yml",
-      ".github/workflows/ci.yml",
     ];
     for (const relPath of requiredPaths) {
       expect(existsSync(join(REPO_ROOT, relPath)), `Missing ${relPath}`).toBe(true);
@@ -150,20 +149,6 @@ describe("seed catalog discovery and governance policies", () => {
       .filter((line) => line.length > 0 && !line.startsWith("#"));
     expect(activeWorkspaceLines).toContain("minimumReleaseAge: 4320");
     expect(activeWorkspaceLines).toContain("allowBuilds:");
-
-    const activeCiLines = readFileSync(join(REPO_ROOT, ".github/workflows/ci.yml"), "utf8")
-      .split("\n")
-      .filter((line) => !line.trim().startsWith("#"));
-    const activeCiText = activeCiLines.join("\n");
-    expect(activeCiText).toMatch(/^permissions:\n\s+contents:\s*read$/m);
-    expect(activeCiText).not.toMatch(/:\s*write\b/);
-    expect(activeCiText).toMatch(/^\s+uses:\s*gitleaks\/gitleaks-action@v\d+\s*$/m);
-    expect(activeCiText).toContain("run: pnpm validate:catalog");
-    const ciStepIndex = (command: string): number => activeCiText.indexOf(`run: ${command}`);
-    expect(ciStepIndex("pnpm check:context"), "check:context CI step").toBeGreaterThan(-1);
-    expect(ciStepIndex("pnpm check:context")).toBeLessThan(ciStepIndex("pnpm test"));
-    expect(ciStepIndex("pnpm check:pack"), "check:pack CI step").toBeGreaterThan(-1);
-    expect(ciStepIndex("pnpm check:pack")).toBeGreaterThan(ciStepIndex("pnpm build"));
 
     const activeCodeowners = readFileSync(join(REPO_ROOT, ".github/CODEOWNERS"), "utf8")
       .split("\n")

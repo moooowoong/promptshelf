@@ -3,6 +3,7 @@
 - **문서 상태**: Accepted
 - **작성일**: 2026-12-10
 - **관련 명세**: `docs/specs/2026-12-10-ai-ready-core-and-pack.md`
+- **현재 검사 절차**: [로컬 기여 검사 명세](../specs/2026-12-21-local-checks-without-github-ci.md)가 채택 당시의 원격 검사 단계를 대체한다. 로컬 훅은 유지한다.
 
 ## 배경
 
