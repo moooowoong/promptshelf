@@ -26,4 +26,4 @@
 ## Depends on
 
 - [`packages/core`](../packages/core/AGENTS.md): `validate-catalog.ts`는 `src/index.ts`를, `check-pack.ts`는 `dist/index.js`와 기대 목록을 읽는다.
-- 이 폴더를 쓰는 곳: CI와 `.husky/` 훅. 근거는 [ADR 0002](../docs/adr/0002-agent-ready-layout.md).
+- 이 폴더를 쓰는 곳: [기여 시 로컬 검사](../.github/CONTRIBUTING.md#checks-before-opening-a-pr)와 `.husky/` 훅. 근거는 [ADR 0002](../docs/adr/0002-agent-ready-layout.md).

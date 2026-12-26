@@ -3,6 +3,7 @@
 - **문서 상태**: Accepted
 - **작성일**: 2026-11-30
 - **관련 명세**: `docs/specs/2026-11-30-oss-core-and-hosted-boundary.md`
+- **현재 검사 절차**: [로컬 기여 검사 명세](../specs/2026-12-21-local-checks-without-github-ci.md)가 채택 당시의 원격 시크릿 검사를 대체한다.
 
 ## 배경
 

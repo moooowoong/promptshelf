@@ -52,7 +52,7 @@ category: refactor
 - 필수 파일: 묶음 안 `package.json`의 `exports`가 가리키는 파일(`dist/index.js`, `dist/index.d.ts`)이 모두 있어야 한다. 없으면 실패한다.
 - 묶음 안 `package.json`에 `workspace:` 문자열이 남아 있으면 실패한다. `@promptshelf/cloud-contract` 묶음이 `@promptshelf/core`를 어떤 버전으로 적는지 출력한다(소비자는 이 이름을 자기 묶음 파일로 바꿔 가리켜야 한다).
 - 판정 로직은 "파일 목록·`package.json` → 판정" 순수 함수로 내보내고, `tests/check-pack.test.ts`가 임시 폴더 없이 그 함수를 시험한다(허용 목록 통과, `src/` 포함 시 실패, `exports` 대상 누락 시 실패, `workspace:` 잔재 시 실패).
-- CI에서는 `Build packages` 단계 뒤에 `pnpm check:pack`을 둔다. `check:pack`은 끝에서 `packages/core/dist/index.js`를 Node로 불러 실행 시 내보내기 이름 목록이 `export-surface.expected.ts`의 목록과 같은지도 확인한다(`.ts` import 경로 바꾸기가 `dist`에서 실제로 풀리는지 확인).
+- [기여 안내](../../.github/CONTRIBUTING.md#checks-before-opening-a-pr)에서 빌드 뒤에 `pnpm check:pack`을 둔다. `check:pack`은 끝에서 `packages/core/dist/index.js`를 Node로 불러 실행 시 내보내기 이름 목록이 `export-surface.expected.ts`의 목록과 같은지도 확인한다(`.ts` import 경로 바꾸기가 `dist`에서 실제로 풀리는지 확인).
 - 두 검사 스크립트는 `import.meta.url`로 직접 실행될 때만 본문(빌드·pack·파일 읽기)을 돌린다(`scripts/validate-catalog.ts`와 같은 방식). 시험이 import할 때는 판정 함수만 쓴다.
 
 ### R3. AI 준비 구조
@@ -71,7 +71,7 @@ category: refactor
   - 모듈 `AGENTS.md`(루트 제외)는 10~80줄이고 위 네 제목과 결정 기록 링크 하나 이상을 가져야 한다.
   - 예외는 문서 안에 `<!-- context-path-ignore: <경로> · <사유> -->`로 적는다. 사유가 비면 실패한다.
   - 판정 함수를 내보내고 `tests/check-context-paths.test.ts`가 임시 폴더 픽스처로 통과·실패(틀린 링크, 틀린 백틱 경로, 사유 없는 예외, 80줄 초과, 제목 누락, 모듈의 결정 기록 링크 누락, 루트의 결정 기록 링크 누락)를 시험한다.
-- **CI**: `check:context`(test 앞)와 `check:pack`(build 뒤) 단계를 더한다. `tests/governance-and-catalog.test.ts`가 두 단계와 `.husky/pre-commit`·`.husky/pre-push` 존재를 확인한다.
+- **로컬 검사**: [로컬 검사 명세](2026-12-21-local-checks-without-github-ci.md)에 따라 `check:context`는 테스트 전, `check:pack`은 빌드 뒤에 실행한다. `tests/governance-and-catalog.test.ts`는 `.husky/pre-commit`·`.husky/pre-push`의 존재를 확인한다.
 - **문서 목록**: `docs/README.md`의 문서 목록에 새 명세·ADR·`ARCHITECTURE.md`를 더한다.
 - **재채점 기록**: 구현이 끝난 커밋에서 루브릭 v2.1을 한 번 실행하고, 그 첫 실행의 총점·등급·A~G 점수를 루브릭 버전·스킬 커밋·저장소 커밋·명령과 함께 「검증 기록」에 그대로 적는다. 목표는 75점 이상이다. 미달이면 미달로 적고, 점수를 맞추려고 파일을 고쳐 다시 재지 않는다. 공개 저장소라 채점 JSON·HTML 파일은 커밋하지 않는다.
 
@@ -93,12 +93,12 @@ category: refactor
 | V2 | `pnpm typecheck`·`lint`·`format:check`·`check:context`·`test`·`build`·`validate:catalog`·`check:pack`이 오류 0건이다 |
 | V3 | `tests/check-pack.test.ts`가 허용 목록 통과, `src/` 포함 실패(파일 목록 출력), `exports` 대상 누락 실패, `workspace:` 잔재 실패를 확인하고, 실제 `pnpm check:pack`이 두 묶음을 통과시킨다 |
 | V4 | `tests/check-context-paths.test.ts`가 일곱 가지 실패(틀린 링크, 틀린 백틱 경로, 사유 없는 예외, 80줄 초과, 제목 누락, 모듈·루트의 결정 기록 링크 누락)와 통과를 확인하고, 실제 저장소에서 `pnpm check:context`가 통과한다 |
-| V5 | `sh .husky/pre-commit`·`sh .husky/pre-push`를 직접 실행해 통과하고, 안내 경로 하나를 틀리게 바꾸면 `pre-push`가 0이 아닌 값으로 끝난다. governance 시험이 CI 두 단계와 훅 파일을 확인한다 |
+| V5 | `sh .husky/pre-commit`·`sh .husky/pre-push`를 직접 실행해 통과하고, 안내 경로 하나를 틀리게 바꾸면 `pre-push`가 0이 아닌 값으로 끝난다. 거버넌스 시험이 훅 파일의 존재를 확인한다 |
 | V6 | 「검증 기록」에 재채점 첫 실행 결과(총점·등급·A~G·루브릭 버전·스킬 커밋·저장소 커밋·명령)가 있다 |
 
 ## 영향 범위 스캔
 
-- 이 저장소: `packages/core/src/`, `packages/core/tests/`, `packages/core/tsconfig.json`, `package.json`, `pnpm-lock.yaml`, `.github/workflows/ci.yml`, `.github/CONTRIBUTING.md`, `.github/pull_request_template.md`, `README.md`, `AGENTS.md`, `docs/README.md`, `tests/governance-and-catalog.test.ts`, 새 안내·검사·시험 파일.
+- 이 저장소: `packages/core/src/`, `packages/core/tests/`, `packages/core/tsconfig.json`, `package.json`, `pnpm-lock.yaml`, `.github/CONTRIBUTING.md`, `.github/pull_request_template.md`, `README.md`, `AGENTS.md`, `docs/README.md`, `tests/governance-and-catalog.test.ts`, 새 안내·검사·시험 파일.
 - 소비자(비공개 호스팅 저장소): 이 작업이 끝난 커밋으로 묶음 파일을 만든다. 공개 API가 같으므로 소비자 코드는 바뀌지 않는다. 다만 `@promptshelf/cloud-contract` 묶음이 `@promptshelf/core`를 레지스트리 버전(`0.1.0`)으로 적으므로, 소비자는 그 이름을 자기 core 묶음 파일로 바꿔 가리켜야 한다.
 - 외부: 없음. 원격 푸시 없음.
 

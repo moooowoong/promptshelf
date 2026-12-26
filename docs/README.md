@@ -13,6 +13,8 @@
 | [`adr/0002-agent-ready-layout.md`](adr/0002-agent-ready-layout.md) | 모듈 안내 파일·코어 분할 기준·안내 경로 검사·묶음 검사를 고른 이유 |
 | [`specs/2026-12-10-ai-ready-core-and-pack.md`](specs/2026-12-10-ai-ready-core-and-pack.md) | 코어 파일 분할·묶음 파일 검사·AI 준비 구조 기준 명세 |
 | [`specs/2026-12-10-ai-ready-core-and-pack.easy.md`](specs/2026-12-10-ai-ready-core-and-pack.easy.md) | 위 명세의 쉬운 짝 문서 |
+| [`specs/2026-12-21-local-checks-without-github-ci.md`](specs/2026-12-21-local-checks-without-github-ci.md) | 로컬 기여 검사·시크릿 검사 기준 명세 |
+| [`specs/2026-12-21-local-checks-without-github-ci.easy.md`](specs/2026-12-21-local-checks-without-github-ci.easy.md) | 위 명세의 쉬운 짝 문서 |
 | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | 모듈 관계·데이터 흐름·코어 내부 의존 그림 |
 | [`backlog/README.md`](backlog/README.md) | 후속 작업 및 향후 검토 후보 목록 |
 
